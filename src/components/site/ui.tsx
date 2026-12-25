@@ -7,7 +7,7 @@ const base =
   "inline-flex min-h-12 items-center justify-center gap-3 px-7 text-[0.72rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 cursor-pointer disabled:opacity-50";
 
 export const ctaStyles = {
-  crimson: cn(base, "bg-crimson text-paper hover:bg-paper hover:text-navy-deep"),
+  crimson: cn(base, "bg-cta text-cta-foreground hover:bg-paper hover:text-navy-deep"),
   navy: cn(base, "bg-primary text-primary-foreground hover:bg-navy-deep"),
   lineLight: cn(base, "border border-paper/50 text-paper hover:bg-paper hover:text-navy-deep"),
   lineDark: cn(base, "border border-foreground/30 text-foreground hover:bg-primary hover:text-primary-foreground hover:border-primary"),
@@ -49,7 +49,7 @@ export function Picture({ photo, eager = false, className, sizes = "100vw", ...r
 export function Illustrative({ photo, className }: { photo: Photo; className?: string }) {
   if (photo.sitePhoto) return null;
   return (
-    <span className={cn("absolute bottom-3 right-3 bg-navy-deep/70 px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em] text-paper", className)}>
+    <span className={cn("absolute bottom-3 right-3 bg-photo-overlay/70 px-2 py-1 text-[0.62rem] uppercase tracking-[0.16em] text-paper", className)}>
       Representative image
     </span>
   );

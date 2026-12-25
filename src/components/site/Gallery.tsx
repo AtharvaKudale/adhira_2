@@ -53,7 +53,7 @@ export function Gallery() {
                 className="group relative block h-full w-full cursor-zoom-in overflow-hidden"
               >
                 <Picture photo={it.photo} sizes="(min-width: 768px) 50vw, 100vw" className="img-zoom" />
-                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-navy-deep/80 to-transparent p-4 pt-10 text-left text-xs text-paper opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
+                <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-photo-overlay/80 to-transparent p-4 pt-10 text-left text-xs text-paper opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100">
                   {it.photo.caption}
                 </span>
               </button>

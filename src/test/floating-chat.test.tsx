@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Footer } from "@/components/site/Footer";
+import { ThemeProvider } from "@/context/ThemeProvider";
 
 afterEach(() => {
   cleanup();
@@ -9,7 +10,11 @@ afterEach(() => {
 
 describe("Floating chat", () => {
   it("stays hidden at the opening and appears after scrolling, then hides on return", () => {
-    render(<Footer />);
+    render(
+      <ThemeProvider>
+        <Footer />
+      </ThemeProvider>,
+    );
     const chat = screen.getByLabelText("Chat with Adhira Realtors on WhatsApp");
     expect(chat).toHaveAttribute("aria-hidden", "true");
     expect(chat).toHaveAttribute("tabindex", "-1");

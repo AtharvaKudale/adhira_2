@@ -1,10 +1,17 @@
 import { useEffect, useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { company, logoUrl, navLinks, siteCopy } from "@/lib/content";
 import { whatsAppUrl } from "@/lib/enquiry";
 import { WhatsAppIcon } from "./ui";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 
-export function Footer() {
+export function Footer({ hideThemeSwitcher = false }: { hideThemeSwitcher?: boolean }) {
   const [chatVisible, setChatVisible] = useState(false);
 
   useEffect(() => {
@@ -59,20 +66,23 @@ export function Footer() {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-[1500px] flex-col gap-2 px-5 py-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
           <p>© {new Date().getFullYear()} {company.legalName} All rights reserved.</p>
-          <Dialog>
-            <DialogTrigger className="min-h-10 cursor-pointer self-start underline underline-offset-4 hover:text-foreground sm:mr-16">Privacy policy</DialogTrigger>
-            <DialogContent className="max-h-[85dvh] max-w-xl overflow-y-auto rounded-none p-8 sm:rounded-none sm:p-10">
-              <DialogTitle className="font-display text-4xl font-medium tracking-normal text-primary">Privacy policy</DialogTitle>
-              <DialogDescription asChild>
-                <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
-                  <p>This website does not store the details you type into the site visit form. When you press “Book a Site Visit”, your name, phone number, chosen project and preferred date are placed into a WhatsApp message on your own device, and are sent to {company.legalName} only when you press send in WhatsApp.</p>
-                  <p>Details you send us by WhatsApp, phone or email are used only to respond to your enquiry and arrange your site visit.</p>
-                  <p>The map on this page is provided by Google Maps, and fonts are loaded from Google Fonts; both services may receive your IP address when the page loads.</p>
-                  <p>For any question about your information, write to <a className="underline" href={`mailto:${company.email}`}>{company.email}</a>.</p>
-                </div>
-              </DialogDescription>
-            </DialogContent>
-          </Dialog>
+          <div className="flex flex-wrap items-center gap-4">
+            {!hideThemeSwitcher && <ThemeSwitcher />}
+            <Dialog>
+              <DialogTrigger className="min-h-10 cursor-pointer self-start underline underline-offset-4 hover:text-foreground sm:mr-16">Privacy policy</DialogTrigger>
+              <DialogContent className="max-h-[85dvh] max-w-xl overflow-y-auto rounded-none p-8 sm:rounded-none sm:p-10">
+                <DialogTitle className="font-display text-4xl font-medium tracking-normal text-primary">Privacy policy</DialogTitle>
+                <DialogDescription asChild>
+                  <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+                    <p>This website does not store the details you type into the site visit form. When you press “Book a Site Visit”, your name, phone number, chosen project and preferred date are placed into a WhatsApp message on your own device, and are sent to {company.legalName} only when you press send in WhatsApp.</p>
+                    <p>Details you send us by WhatsApp, phone or email are used only to respond to your enquiry and arrange your site visit.</p>
+                    <p>The map on this page is provided by Google Maps, and fonts are loaded from Google Fonts; both services may receive your IP address when the page loads.</p>
+                    <p>For any question about your information, write to <a className="underline" href={`mailto:${company.email}`}>{company.email}</a>.</p>
+                  </div>
+                </DialogDescription>
+              </DialogContent>
+            </Dialog>
+          </div>
         </div>
       </div>
 
@@ -84,7 +94,7 @@ export function Footer() {
         aria-hidden={!chatVisible}
         tabIndex={chatVisible ? 0 : -1}
         data-visible={chatVisible}
-        className="floating-chat fixed bottom-4 right-4 z-30 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground ring-1 ring-paper/30 hover:bg-crimson hover:text-paper"
+        className="floating-chat fixed bottom-4 right-4 z-30 grid size-12 place-items-center rounded-full bg-primary text-primary-foreground ring-1 ring-paper/30 hover:bg-crimson hover:text-cta-foreground"
       >
         <WhatsAppIcon className="size-5" />
       </a>

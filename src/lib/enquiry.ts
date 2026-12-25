@@ -1,4 +1,4 @@
-export const WHATSAPP_NUMBER = "918956393483";
+export const WHATSAPP_NUMBER = "919265904773";
 
 export type Enquiry = {
   name: string;

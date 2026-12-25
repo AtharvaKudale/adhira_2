@@ -32,7 +32,7 @@ export function Projects({ onOpen }: OpenProps) {
                 onClick={() => setFilter(f)}
                 className={cn(
                   "min-h-11 cursor-pointer border px-5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300",
-                  filter === f ? "border-crimson bg-crimson text-paper" : "border-paper/35 text-paper/80 hover:border-paper hover:text-paper",
+                  filter === f ? "border-cta bg-cta text-cta-foreground" : "border-paper/35 text-paper/80 hover:border-paper hover:text-paper",
                 )}
               >
                 {f}
@@ -109,7 +109,7 @@ export function Categories({ onOpen }: OpenProps) {
           return (
             <div key={c.id} className={cn("reveal group relative flex min-h-[26rem] flex-col justify-end overflow-hidden bg-navy-deep p-7 text-paper lg:min-h-[34rem]", i % 2 === 1 && "lg:mt-12")}>
               <Picture photo={c.photo} sizes="(min-width: 768px) 33vw, 100vw" className="img-zoom absolute inset-0" />
-              <div aria-hidden className="absolute inset-0 bg-linear-to-t from-navy-deep via-navy-deep/55 to-transparent" />
+              <div aria-hidden className="absolute inset-0 bg-linear-to-t from-photo-overlay via-photo-overlay/55 to-transparent" />
               <div className="relative">
                 <h3 className="text-4xl">{c.name}</h3>
                 <ul className="mt-6 border-t border-paper/25">

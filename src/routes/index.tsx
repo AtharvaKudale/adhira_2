@@ -10,6 +10,7 @@ import { Categories, ProjectDialog, Projects } from "@/components/site/Projects"
 import { Visit } from "@/components/site/Visit";
 import { ScrollReveals } from "@/components/site/ui";
 import { company, projects } from "@/lib/content";
+import { useThemePreviewMode } from "@/features/theme-studio/preview-runtime";
 
 const title = "Adhira Realtors | Residential, Farmhouse and Bungalow Plots in Pune";
 const description =
@@ -54,6 +55,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const isThemePreview = useThemePreviewMode();
   const [openId, setOpenId] = useState<string | null>(null);
   const [interest, setInterest] = useState("");
   const openProject = projects.find((p) => p.id === openId) ?? null;
@@ -84,7 +86,7 @@ function Index() {
         <Faq />
         <Visit project={interest} onProjectChange={setInterest} />
       </main>
-      <Footer />
+      <Footer hideThemeSwitcher={isThemePreview} />
       <ProjectDialog project={openProject} onClose={() => setOpenId(null)} onBook={book} />
     </>
   );
