@@ -138,7 +138,7 @@ export function Dashboard() {
                     onClick={() => go(c.to)}
                     className={cn(
                       panel,
-                      "block h-full w-full cursor-pointer p-5 text-left transition-colors hover:border-primary/40",
+                      "flex h-full w-full cursor-pointer flex-col p-5 text-left transition-colors hover:border-primary/40",
                     )}
                   >
                     <span className="text-sm font-semibold text-primary">{c.title}</span>

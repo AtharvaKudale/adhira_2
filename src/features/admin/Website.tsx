@@ -269,7 +269,7 @@ export function SharePreview({
   const host = typeof window === "undefined" ? "" : window.location.host;
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <div className={cn(panel, "p-5")}>
+      <div className={cn(panel, "min-w-0 p-5")}>
         <p className={labelClass}>In search results</p>
         <p className="mt-3 truncate text-xs text-slate-600">
           {host}
@@ -280,7 +280,7 @@ export function SharePreview({
           {description || "No description yet"}
         </p>
       </div>
-      <div className={cn(panel, "overflow-hidden")}>
+      <div className={cn(panel, "min-w-0 overflow-hidden")}>
         <p className={cn(labelClass, "p-5 pb-0")}>When shared</p>
         <div className="m-5 mt-3 overflow-hidden rounded-md border border-border">
           {image && <img src={image} alt="" className="aspect-[1.91/1] w-full object-cover" />}

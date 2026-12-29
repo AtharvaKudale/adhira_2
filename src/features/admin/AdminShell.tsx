@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ExternalLink, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -138,9 +138,13 @@ function SideNav({
   );
   const visible = SECTIONS.filter((s) => allowed(s.id));
   const groups = [...new Set(visible.map((s) => s.group))];
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
+  }, [section]);
   return (
     <>
-      <nav aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav ref={nav} aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto p-3">
         {groups.map((group) => (
           <div key={group} role="group" aria-label={group} className="pb-3">
             {!collapsed && (

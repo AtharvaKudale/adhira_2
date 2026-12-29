@@ -5,7 +5,7 @@ import { embedSrc } from "@/lib/cms/embeds";
 import type { DocKey } from "@/lib/cms/documents";
 import { cn } from "@/lib/utils";
 import { api, formatBytes } from "./api";
-import { useAdmin } from "./context";
+import { mayLeave, useAdmin } from "./context";
 import { TextBtn } from "./EntryEditor";
 import { RefSelect } from "./FieldEditor";
 import { linkTarget } from "./sections";
@@ -254,7 +254,9 @@ function UserDrawer({
           ? `Added ${formatWhen(u.created_at)}`
           : "They choose their own password with a private link that you send them."
       }
-      onClose={onClose}
+      onClose={() =>
+        mayLeave(!link && JSON.stringify(value) !== JSON.stringify(start)) && onClose()
+      }
     >
       {link ? (
         <LinkBox {...link} />
@@ -567,6 +569,11 @@ function RoleDrawer({
   const { confirm, dialog } = useConfirm();
   const edit = role ? can("roles.edit") && !role.system && !role.archived_at : can("roles.create");
   const groups = [...new Set(Object.values(RESOURCES).map((r) => r.group))];
+  const touched =
+    edit &&
+    (name !== (role?.name ?? (copy ? `${copy.name} copy` : "")) ||
+      description !== (from?.description ?? "") ||
+      [...has].sort().join() !== [...(from?.permissions ?? [])].sort().join());
   const toggle = (list: string[], on: boolean) =>
     setHas((now) => {
       const next = new Set(now);
@@ -607,7 +614,7 @@ function RoleDrawer({
           ? "Built in. You can look, and duplicate it to make changes."
           : "Tick what people with this role may do."
       }
-      onClose={onClose}
+      onClose={() => mayLeave(touched) && onClose()}
     >
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={labelClass}>
@@ -941,7 +948,7 @@ const DateRange = ({
         type="date"
         value={from}
         onChange={(e) => onFrom(e.target.value)}
-        className={cn(fieldClass, "mt-1 w-auto font-normal text-foreground")}
+        className={cn(fieldClass, "mt-1 block w-auto font-normal text-foreground")}
       />
     </label>
     <label className={labelClass}>
@@ -950,7 +957,7 @@ const DateRange = ({
         type="date"
         value={to}
         onChange={(e) => onTo(e.target.value)}
-        className={cn(fieldClass, "mt-1 w-auto font-normal text-foreground")}
+        className={cn(fieldClass, "mt-1 block w-auto font-normal text-foreground")}
       />
     </label>
   </>
@@ -1576,7 +1583,7 @@ export function Reports({ id }: { id: string }) {
             <select
               value={current}
               onChange={(e) => go("reports", e.target.value)}
-              className={cn(fieldClass, "mt-1 w-auto font-normal text-foreground")}
+              className={cn(fieldClass, "mt-1 block w-auto font-normal text-foreground")}
             >
               {names.data?.map((n) => (
                 <option key={n.id} value={n.id}>

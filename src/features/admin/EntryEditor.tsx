@@ -159,9 +159,9 @@ export function EntryBar({
     });
 
   return (
-    <div className={cn(panel, "sticky top-0 z-20 space-y-3 p-4 shadow-sm")}>
+    <div className={cn(panel, "space-y-3 p-4 shadow-sm sm:sticky sm:top-0 sm:z-20")}>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="min-w-0 flex-1 space-y-1.5">
+        <div className="w-full min-w-0 space-y-1.5 sm:w-auto sm:flex-1">
           <StatusBadges entry={e} changed={changed} />
           <p className="text-xs text-muted-foreground">
             {dirty

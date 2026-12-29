@@ -75,6 +75,9 @@ export function AdminProvider({
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
+/** For closing a side panel, which is not a page change. */
+export const mayLeave = (dirty: boolean) => !dirty || window.confirm(LEAVE);
+
 /** Marks a form as changed while `dirty` is true, and clears the mark when the form goes away. */
 export function useDirty(dirty: boolean) {
   const { setDirty } = useAdmin();
@@ -84,6 +87,6 @@ export function useDirty(dirty: boolean) {
     setDirty(k, dirty);
     return () => setDirty(k, false);
   }, [dirty, setDirty]);
-  /** For closing a window that is not a page change. */
-  return () => !dirty || window.confirm(LEAVE);
+  /** After saving: the next page change must not ask. */
+  return useCallback(() => setDirty(key.current, false), [setDirty]);
 }

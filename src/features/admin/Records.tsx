@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { ArrowDown, ArrowUp, Plus } from "lucide-react";
 import { MASTER, type MasterKind } from "@/lib/cms/catalog";
 import { emptyValues, type Values } from "@/lib/cms/fields";
 import { RECORDS, type Column, type ResourceDef } from "@/lib/cms/resources";
 import { cn } from "@/lib/utils";
 import { api, ApiError } from "./api";
-import { useAdmin, useDirty } from "./context";
+import { mayLeave, useAdmin, useDirty } from "./context";
 import { TextBtn } from "./EntryEditor";
 import { Form, moved, RefSelect, RowButtons } from "./FieldEditor";
 import { Files } from "./Files";
@@ -92,7 +92,7 @@ function startValues(d: ResourceDef, me: string): Values {
   for (const f of d.fields)
     if (f.kind === "select" && f.required) out[f.key] = f.options?.[0] ?? "";
   const more: Record<string, Values> = {
-    leads: { priority: "Medium", source: "Phone" },
+    leads: { priority: "Medium", source: "Phone call" },
     tasks: { priority: "Medium", assigned_to: me },
     visits: { minutes: 60 },
   };
@@ -113,6 +113,7 @@ export function RecordForm({
   onSaved,
   onRemoved,
   only,
+  unsaved,
 }: {
   type: string;
   id: string | null;
@@ -121,6 +122,8 @@ export function RecordForm({
   onRemoved?: () => void;
   /** Limits the form to these fields. */
   only?: string[];
+  /** Tells a side panel whether closing it would lose something. */
+  unsaved?: RefObject<boolean>;
 }) {
   const d = RECORDS[type]!;
   const { user, can } = useAdmin();
@@ -148,7 +151,8 @@ export function RecordForm({
   }, [base]);
   const start = id ? base : fresh;
   const dirty = Boolean(value && start && JSON.stringify(value) !== JSON.stringify(start));
-  useDirty(dirty && Boolean(id || JSON.stringify(value) !== JSON.stringify(fresh)));
+  const settled = useDirty(dirty);
+  if (unsaved) unsaved.current = dirty;
 
   if (id && (!row || !value)) return <State of={found} />;
   if (!value) return null;
@@ -172,6 +176,7 @@ export function RecordForm({
         const saved = id
           ? await api<Row>(`data/${type}/${id}`, "PUT", { ...body, version: row!.version })
           : await api<Row>(`data/${type}`, "POST", body);
+        settled();
         if (id) await found.reload();
         onSaved(saved);
       } catch (e) {
@@ -191,7 +196,9 @@ export function RecordForm({
     const done = await run(() =>
       api(`data/${type}/${id}/${action}`, "POST", action === "purge" ? { confirm: typed } : {}),
     );
-    if (done) onRemoved?.();
+    if (!done) return;
+    settled();
+    onRemoved?.();
   };
   return (
     <form
@@ -670,9 +677,15 @@ export function RecordDrawer({
 }) {
   const d = RECORDS[type]!;
   const { can } = useAdmin();
+  const unsaved = useRef(false);
   return (
-    <Drawer title={id ? `Edit ${d.one}` : `Add ${d.one}`} hint={d.hint} onClose={onClose}>
+    <Drawer
+      title={id ? `Edit ${d.one}` : `Add ${d.one}`}
+      hint={d.hint}
+      onClose={() => mayLeave(unsaved.current) && onClose()}
+    >
       <RecordForm
+        unsaved={unsaved}
         type={type}
         id={id}
         {...(preset ? { preset } : {})}
@@ -752,8 +765,8 @@ export function PropertyLists({ id }: { id: string }) {
         <div>
           <h2 className="font-semibold text-primary">{d.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {d.hint}. Changes apply straight away. An entry that a property uses can't be deleted.
-            Archive it instead.
+            {d.hint.replace(/\.$/, "")}. Changes apply straight away. An entry that a property uses
+            can't be deleted. Archive it instead.
           </p>
         </div>
         <RecordList key={kind} type={`master:${kind}`} />

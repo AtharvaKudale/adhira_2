@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SECTION_NAMES } from "@/lib/cms/documents";
@@ -40,6 +40,14 @@ export function Form({
   heading = true,
 }: FormProps) {
   const groups = [...new Set(fields.map((f) => f.group ?? ""))];
+  // A field may answer late, for example after adding a new list entry. It must not
+  // bring back what the other fields held when it started.
+  const latest = useRef(value);
+  latest.current = value;
+  const set = (key: string, v: unknown) => {
+    latest.current = { ...latest.current, [key]: v };
+    onChange(latest.current);
+  };
   return (
     <div className="space-y-8">
       {groups.map((g) => (
@@ -61,7 +69,7 @@ export function Form({
                   hasLive={Boolean(live)}
                   disabled={typeof disabled === "function" ? disabled(f) : disabled}
                   onImage={onImage}
-                  onChange={(v) => onChange({ ...value, [f.key]: v })}
+                  onChange={(v) => set(f.key, v)}
                 />
               ))}
           </div>
@@ -887,6 +895,7 @@ export function RefSelect({
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const { data, options, error, reload } = useOptions(from, q);
+  const [failed, setFailed] = useState("");
   const [seen, setSeen] = useState<Option | null>(null);
   const current = data?.find((o) => o.id === value) ?? (seen?.id === value ? seen : null);
   // A chosen record that is not among the latest is looked up by itself.
@@ -936,7 +945,7 @@ export function RefSelect({
           className={fieldClass}
         />
         <div className="mt-2 max-h-64 overflow-y-auto">
-          {error && <p className="p-3 text-xs text-destructive">{error}</p>}
+          {(error || failed) && <p className="p-3 text-xs text-destructive">{error || failed}</p>}
           {!required && value && (
             <button
               type="button"
@@ -975,7 +984,7 @@ export function RefSelect({
                       await reload();
                       pick({ id: made.id, name: q.trim(), active: true });
                     })
-                    .catch(() => undefined)
+                    .catch((e: unknown) => setFailed(e instanceof Error ? e.message : "Not added."))
                 }
               >
                 <Plus className="mr-2 size-4" aria-hidden /> Add “{q.trim()}”
@@ -1004,6 +1013,9 @@ function RefList({
 }) {
   const { can } = useAdmin();
   const [q, setQ] = useState("");
+  const [failed, setFailed] = useState("");
+  const chosen = useRef(value);
+  chosen.current = value;
   const { data, options, reload } = useOptions(from, q);
   const shown = options.filter((o) => o.active || value.includes(o.id));
   const canAdd =
@@ -1030,10 +1042,10 @@ function RefList({
               void addOption(from, q)
                 .then(async (made) => {
                   await reload();
-                  onChange([...value, made.id]);
+                  onChange([...chosen.current, made.id]);
                   setQ("");
                 })
-                .catch(() => undefined)
+                .catch((e: unknown) => setFailed(e instanceof Error ? e.message : "Not added."))
             }
           >
             Add “{q.trim()}”
@@ -1058,6 +1070,7 @@ function RefList({
           <p className="text-sm text-muted-foreground">Nothing in this list yet.</p>
         )}
       </div>
+      {failed && <p className="text-xs text-destructive">{failed}</p>}
       <p className="text-xs text-muted-foreground">{value.length} chosen</p>
     </div>
   );
