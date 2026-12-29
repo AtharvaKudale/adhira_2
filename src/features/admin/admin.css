@@ -1,0 +1,37 @@
+/*
+ * Admin colours, type and corners. Everything is scoped to pages that contain
+ * .admin-root, so the public design never sees it. Set on body because dialogs
+ * and menus render outside .admin-root.
+ */
+body:has(.admin-root) {
+  --radius: 0.5rem;
+  --background: #ffffff;
+  --foreground: #1c2430;
+  --card: #ffffff;
+  --card-foreground: #1c2430;
+  --primary: #173c6b;
+  --primary-foreground: #ffffff;
+  --navy-deep: #0f294a;
+  --crimson: #92364c;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #173c6b;
+  --muted: #f8fafc;
+  --muted-foreground: #5b6678;
+  --accent: #f1f5f9;
+  --accent-foreground: #173c6b;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #dcd6cc;
+  --ring: #173c6b;
+  --sidebar: #0f294a;
+  --sidebar-foreground: #dbe3ee;
+  --sidebar-accent: rgb(255 255 255 / 15%);
+  --sidebar-border: rgb(255 255 255 / 10%);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body:has(.admin-root) :is(h1, h2, h3) {
+  font-family: inherit;
+  letter-spacing: normal;
+}

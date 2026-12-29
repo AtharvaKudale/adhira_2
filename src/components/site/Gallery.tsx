@@ -1,20 +1,25 @@
 import { useState, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { photos, siteCopy, type Photo } from "@/lib/content";
+import { siteCopy } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useSiteImages } from "@/lib/media/site-images";
+import { galleryPhotos } from "@/lib/media/slots";
 import { Eyebrow, Picture } from "./ui";
 
-const items: { photo: Photo; span: string }[] = [
-  { photo: photos.vedpuram, span: "col-span-2 row-span-2 md:col-span-7" },
-  { photo: photos.farmhouse, span: "md:col-span-5" },
-  { photo: photos.vanbhoomi, span: "md:col-span-5" },
-  { photo: photos.road, span: "md:col-span-4" },
-  { photo: photos.bliss, span: "md:col-span-8 md:row-span-2" },
-  { photo: photos.about, span: "col-span-2 md:col-span-4" },
+/** Grid cell for each of `galleryPhotos`, in order. */
+const spans = [
+  "col-span-2 row-span-2 md:col-span-7",
+  "md:col-span-5",
+  "md:col-span-5",
+  "md:col-span-4",
+  "md:col-span-8 md:row-span-2",
+  "col-span-2 md:col-span-4",
 ];
 
 export function Gallery() {
+  const images = useSiteImages();
+  const items = galleryPhotos.map((p, i) => ({ photo: images.one(`gallery.${i}`, p), span: spans[i] }));
   const [index, setIndex] = useState<number | null>(null);
   const [touchX, setTouchX] = useState<number | null>(null);
   const current = index === null ? undefined : items[index]?.photo;
@@ -45,7 +50,7 @@ export function Gallery() {
 
         <ul className="mt-14 grid auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] md:grid-cols-12 lg:auto-rows-[17rem] lg:gap-4">
           {items.map((it, i) => (
-            <li key={it.photo.caption} className={cn("reveal", it.span)}>
+            <li key={i} className={cn("reveal", it.span)}>
               <button
                 type="button"
                 onClick={() => setIndex(i)}

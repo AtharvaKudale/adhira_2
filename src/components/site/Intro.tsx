@@ -2,15 +2,18 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { aboutContent, heroSlides, leadership, photos, siteCopy, trustFacts } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useSiteImages } from "@/lib/media/site-images";
 import { ctaStyles, Eyebrow, Illustrative, Picture } from "./ui";
 
 const SLIDE_MS = 6000;
 
 export function Hero() {
+  const images = useSiteImages();
+  const slides = heroSlides.map((p, i) => images.one(`hero.${i}`, p));
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const count = heroSlides.length;
-  const current = heroSlides[index] ?? heroSlides[0];
+  const count = slides.length;
+  const current = slides[index] ?? heroSlides[0];
 
   // Decided after load: visitors who prefer reduced motion keep the first photo.
   useEffect(() => {
@@ -25,9 +28,9 @@ export function Hero() {
 
   return (
     <section id="home" aria-label="Discover land with Adhira" className="opening relative isolate flex min-h-dvh items-center overflow-hidden bg-navy-deep text-paper">
-      {heroSlides.map((p, i) => (
+      {slides.map((p, i) => (
         <div
-          key={p.src}
+          key={i}
           aria-hidden={i !== index}
           className={cn("opening-photo absolute inset-0 transition-opacity duration-[1800ms] ease-out", i === index ? "opacity-100" : "opacity-0")}
         >
@@ -77,9 +80,9 @@ export function Hero() {
             <p className="mr-3 hidden font-display text-xl tabular-nums sm:block">
               0{index + 1} <span className="text-paper/50">/ 0{count}</span>
             </p>
-            {heroSlides.map((p, i) => (
+            {slides.map((p, i) => (
               <button
-                key={p.src}
+                key={i}
                 type="button"
                 aria-label={`Show photo ${i + 1} of ${count}`}
                 aria-current={i === index}
@@ -133,13 +136,14 @@ export function Trust() {
 }
 
 export function About() {
+  const photo = useSiteImages().one("about", photos.about);
   return (
     <section id="about" className="mx-auto max-w-[1500px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
         <figure className="reveal relative lg:col-span-7">
           <div className="relative aspect-[4/5] overflow-hidden sm:aspect-[4/3] lg:aspect-[5/6]">
-            <Picture photo={photos.about} sizes="(min-width: 1024px) 58vw, 100vw" />
-            <Illustrative photo={photos.about} />
+            <Picture photo={photo} sizes="(min-width: 1024px) 58vw, 100vw" />
+            <Illustrative photo={photo} />
           </div>
           <figcaption className="absolute -bottom-8 left-0 hidden bg-primary px-8 py-7 text-primary-foreground sm:block lg:-left-6">
             <span className="eyebrow text-crimson-soft">Established</span>

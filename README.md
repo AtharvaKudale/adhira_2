@@ -27,3 +27,6 @@ bun run dev
 bun run build
 bun run test
 ```
+
+## Changing images
+Images can be changed at `/admin` without editing code. See `docs/IMAGES.md`.

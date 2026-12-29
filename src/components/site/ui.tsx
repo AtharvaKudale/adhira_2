@@ -31,7 +31,7 @@ export function Picture({ photo, eager = false, className, sizes = "100vw", ...r
   return (
     <img
       src={photo.src}
-      srcSet={photo.srcSet}
+      srcSet={photo.srcSet || undefined}
       sizes={sizes}
       width={photo.width}
       height={photo.height}

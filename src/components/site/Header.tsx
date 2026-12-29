@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { company, logoUrl, navLinks } from "@/lib/content";
+import { company, navLinks } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useSiteImages } from "@/lib/media/site-images";
+import { logoPhoto as builtInLogo } from "@/lib/media/slots";
 import { ctaStyles } from "./ui";
 
 export function Header() {
+  const logo = useSiteImages().one("logo", builtInLogo);
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -29,7 +32,7 @@ export function Header() {
       <div className="mx-auto flex h-18 max-w-[1500px] items-center justify-between gap-6 px-5 sm:px-8 lg:h-20 lg:px-12">
         <a href="#home" aria-label="Adhira Realtors, home" className="shrink-0">
           <img
-            src={logoUrl}
+            src={logo.src}
             alt="Adhira Realtors Private Limited"
             width={885}
             height={243}

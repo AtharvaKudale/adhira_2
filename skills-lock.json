@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "design-skill": {
+      "commit": "1b3821b394059af92f327859c53e55e5088731a0",
+      "computedHash": "2032c75c6320f035f4aa59762ab21987a49184bf1567c5028bb22cc59a41533b",
+      "installMode": "copy",
+      "skillPath": "skills/design-skill/SKILL.md",
+      "source": "sumitttt4/Design-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

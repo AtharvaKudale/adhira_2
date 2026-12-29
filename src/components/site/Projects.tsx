@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, MapPin } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { categories, projects, siteCopy, type Project, type ProjectStatus } from "@/lib/content";
 import { cn } from "@/lib/utils";
+import { useSiteImages } from "@/lib/media/site-images";
 import { ctaStyles, Eyebrow, Illustrative, Picture } from "./ui";
 
 type OpenProps = { onOpen: (id: string) => void };
@@ -10,6 +11,7 @@ type Filter = "All" | ProjectStatus;
 const FILTERS: Filter[] = ["All", "Ongoing", "Pre-Launch"];
 
 export function Projects({ onOpen }: OpenProps) {
+  const images = useSiteImages();
   const [filter, setFilter] = useState<Filter>("All");
   const visible = filter === "All" ? projects : projects.filter((p) => p.status === filter);
 
@@ -59,8 +61,8 @@ export function Projects({ onOpen }: OpenProps) {
                   i % 3 === 2 && "aspect-[4/3] lg:col-span-7 lg:col-start-2 lg:aspect-[3/2]",
                 )}
               >
-                <Picture photo={p.cover} sizes="(min-width: 1024px) 60vw, 100vw" className="img-zoom" />
-                <Illustrative photo={p.cover} />
+                <Picture photo={images.one(`project.${p.id}.cover`, p.cover)} sizes="(min-width: 1024px) 60vw, 100vw" className="img-zoom" />
+                <Illustrative photo={images.one(`project.${p.id}.cover`, p.cover)} />
               </button>
 
               <div className={cn("lg:pb-6", i % 3 === 0 && "lg:col-span-4", i % 3 === 1 && "lg:col-span-5 lg:col-start-1 lg:row-start-1", i % 3 === 2 && "lg:col-span-4")}>
@@ -96,6 +98,7 @@ export function Projects({ onOpen }: OpenProps) {
 }
 
 export function Categories({ onOpen }: OpenProps) {
+  const images = useSiteImages();
   return (
     <section id="categories" className="mx-auto max-w-[1500px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
       <div className="reveal max-w-2xl">
@@ -108,7 +111,7 @@ export function Categories({ onOpen }: OpenProps) {
           const matching = projects.filter((p) => p.category === c.id);
           return (
             <div key={c.id} className={cn("reveal group relative flex min-h-[26rem] flex-col justify-end overflow-hidden bg-navy-deep p-7 text-paper lg:min-h-[34rem]", i % 2 === 1 && "lg:mt-12")}>
-              <Picture photo={c.photo} sizes="(min-width: 768px) 33vw, 100vw" className="img-zoom absolute inset-0" />
+              <Picture photo={images.one(`category.${c.id}`, c.photo)} sizes="(min-width: 768px) 33vw, 100vw" className="img-zoom absolute inset-0" />
               <div aria-hidden className="absolute inset-0 bg-linear-to-t from-photo-overlay via-photo-overlay/55 to-transparent" />
               <div className="relative">
                 <h3 className="text-4xl">{c.name}</h3>
@@ -148,14 +151,17 @@ type DialogProps = {
 };
 
 export function ProjectDialog({ project, onClose, onBook }: DialogProps) {
+  const images = useSiteImages();
+  const cover = project && images.one(`project.${project.id}.cover`, project.cover);
+  const extras = project ? images.many(`project.${project.id}.extras`, project.extras) : [];
   return (
     <Dialog open={project !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="h-dvh max-h-dvh w-screen max-w-none gap-0 overflow-y-auto border-0 p-0 sm:rounded-none lg:h-auto lg:max-h-[92dvh] lg:w-[min(72rem,94vw)]">
-        {project && (
+        {project && cover && (
           <div>
             <div className="relative aspect-[16/10] bg-navy-deep sm:aspect-[21/9]">
-              <Picture photo={project.cover} sizes="(min-width: 1024px) 72rem, 100vw" eager />
-              <Illustrative photo={project.cover} />
+              <Picture photo={cover} sizes="(min-width: 1024px) 72rem, 100vw" eager />
+              <Illustrative photo={cover} />
             </div>
             <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:gap-14 lg:p-14">
               <div className="lg:col-span-7">
@@ -210,9 +216,9 @@ export function ProjectDialog({ project, onClose, onBook }: DialogProps) {
                 </div>
               </aside>
 
-              {project.extras.length > 0 && (
+              {extras.length > 0 && (
                 <div className="grid gap-6 lg:col-span-12 lg:grid-cols-2">
-                  {project.extras.map((e) => (
+                  {extras.map((e) => (
                     <figure key={e.src}>
                       <a href={e.src} target="_blank" rel="noreferrer" className="block border border-border bg-card">
                         <Picture photo={e} sizes="(min-width: 1024px) 36rem, 100vw" className="aspect-[3/2] object-contain" />

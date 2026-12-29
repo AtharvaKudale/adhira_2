@@ -10,6 +10,8 @@ import { Categories, ProjectDialog, Projects } from "@/components/site/Projects"
 import { Visit } from "@/components/site/Visit";
 import { ScrollReveals } from "@/components/site/ui";
 import { company, projects } from "@/lib/content";
+import { SiteImagesContext } from "@/lib/media/site-images";
+import { getSiteImages } from "@/lib/media/site-images.functions";
 import { useThemePreviewMode } from "@/features/theme-studio/preview-runtime";
 
 const title = "Adhira Realtors | Residential, Farmhouse and Bungalow Plots in Pune";
@@ -51,10 +53,12 @@ export const Route = createFileRoute("/")({
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(structuredData) }],
   }),
+  loader: () => getSiteImages(),
   component: Index,
 });
 
 function Index() {
+  const siteImages = Route.useLoaderData();
   const isThemePreview = useThemePreviewMode();
   const [openId, setOpenId] = useState<string | null>(null);
   const [interest, setInterest] = useState("");
@@ -68,7 +72,7 @@ function Index() {
   };
 
   return (
-    <>
+    <SiteImagesContext.Provider value={siteImages}>
       <Header />
       <ScrollReveals />
       <main id="main">
@@ -88,6 +92,6 @@ function Index() {
       </main>
       <Footer hideThemeSwitcher={isThemePreview} />
       <ProjectDialog project={openProject} onClose={() => setOpenId(null)} onBook={book} />
-    </>
+    </SiteImagesContext.Provider>
   );
 }

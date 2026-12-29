@@ -6,12 +6,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { company, logoUrl, navLinks, siteCopy } from "@/lib/content";
+import { company, navLinks, siteCopy } from "@/lib/content";
+import { useSiteImages } from "@/lib/media/site-images";
+import { logoPhoto as builtInLogo } from "@/lib/media/slots";
 import { whatsAppUrl } from "@/lib/enquiry";
 import { WhatsAppIcon } from "./ui";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
 export function Footer({ hideThemeSwitcher = false }: { hideThemeSwitcher?: boolean }) {
+  const logo = useSiteImages().one("logo", builtInLogo);
   const [chatVisible, setChatVisible] = useState(false);
 
   useEffect(() => {
@@ -25,7 +28,7 @@ export function Footer({ hideThemeSwitcher = false }: { hideThemeSwitcher?: bool
     <footer className="bg-background">
       <div className="mx-auto grid max-w-[1500px] gap-12 px-5 py-20 sm:px-8 md:grid-cols-2 lg:grid-cols-12 lg:px-12">
         <div className="lg:col-span-4">
-          <img src={logoUrl} alt="Adhira Realtors Private Limited" width={885} height={243} loading="lazy" className="h-11 w-auto" />
+          <img src={logo.src} alt="Adhira Realtors Private Limited" width={885} height={243} loading="lazy" className="h-11 w-auto" />
           <p className="mt-6 max-w-xs text-sm text-muted-foreground">
             {siteCopy.footer}
           </p>
