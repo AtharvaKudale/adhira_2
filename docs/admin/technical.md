@@ -36,11 +36,12 @@ Schedules are columns on the content they belong to. SEO settings are part of th
 
 ## API
 
-All addresses start with `/api/admin/`. Every one needs a signed-in user except `session`, `login` and `welcome`, and each checks its own permission. Writes must come from the same site.
+All addresses start with `/api/admin/`. Every one needs a signed-in user except `session`, `login`, `google` and `welcome`, and each checks its own permission. Writes must come from the same site.
 
 | Address | What it does |
 | --- | --- |
 | `GET session`, `POST login`, `logout`, `welcome`, `password` | Signing in, one-time links, changing your password |
+| `GET google`, `GET google/callback` | Sign in with Google, for people on the staff list |
 | `GET overview`, `GET drafts` | What is changed or scheduled |
 | `GET, POST content/{properties,articles}`; `POST …/bulk`, `…/order` | List, create, bulk actions, order |
 | `GET, PUT content/{documents,properties,articles}/<id>` | Read and save a draft. `PUT` needs the version it was read with |

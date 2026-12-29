@@ -176,6 +176,8 @@ export type Usage = {
 };
 
 export type Session = {
+  /** Whether "Sign in with Google" is set up. */
+  google: boolean;
   mode: "local" | "database" | "disabled";
   user: {
     id: string;

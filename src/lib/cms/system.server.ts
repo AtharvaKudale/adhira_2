@@ -7,6 +7,7 @@ import { audit, type Actor } from "./auth.server";
 import { masterRefs, type PropertyData } from "./catalog";
 import { toCsv } from "./csv";
 import { asJson, json, rows, type Db, type Row } from "./db.server";
+import { googleOn } from "./google.server";
 import { DEFAULTS, DOC_KEYS, DOCS, type DocKey, type Docs } from "./documents";
 import { EMBED_NAMES } from "./embeds";
 import { fill } from "./site";
@@ -152,6 +153,13 @@ export async function integrations(on: Db, actor: Actor) {
           : env("SUPABASE_SERVICE_ROLE_KEY")
             ? "Supabase Storage."
             : "Not connected. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY on the server to upload images.",
+    },
+    {
+      name: "Google sign-in",
+      state: googleOn() ? "on" : "off",
+      detail: googleOn()
+        ? "Staff can sign in with the Google account of the email they were added with. Nobody else gets in."
+        : "Not connected. It works with the hosted database, when SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set.",
     },
     {
       name: "Email",

@@ -20,6 +20,7 @@ Each step changes something real, so take them in order.
    | `DATABASE_URL` | The connection string |
    | `SUPABASE_URL` | The project address |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase, Project Settings, API keys. Needed to store images and documents |
+   | `SUPABASE_PUBLISHABLE_KEY` | Optional. Shows "Sign in with Google" |
    | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Optional |
 
 3. **Deploy.** The first visit creates a new schema named `adhira` and fills it with the present website content. Existing tables are not touched. It runs once, under a lock.
@@ -33,6 +34,14 @@ Each step changes something real, so take them in order.
 5. **Check.** Open System Health and Integrations, make a backup, and invite your staff under Users.
 
 To go back, set `ADMIN_MODE` to empty and redeploy. The site then shows its built-in content, and the database stays as it is.
+
+## Sign in with Google
+
+1. In Supabase, open Authentication, Sign In / Providers, and switch Google on.
+2. Under Authentication, URL Configuration, add `https://your-site.example/api/admin/google/callback` to the redirect addresses. Without it people are sent to the wrong address.
+3. Keep "Allow new users to sign up" off.
+
+Google only proves who someone is. A person gets in when their Google address is on the Users screen, with the roles given there. Adding a user also registers the address with Supabase.
 
 ## Costs and limits
 

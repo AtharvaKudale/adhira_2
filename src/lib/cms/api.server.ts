@@ -31,6 +31,7 @@ import {
 import { rows, asJson, db, type Db } from "./db.server";
 import { addFile, listFiles, OWNERS, readFile, removeFile } from "./files.server";
 import { attachment, body, checkOrigin, HEADERS, json, text } from "./http.server";
+import { allowGoogle, finishGoogle, googleOn, startGoogle } from "./google.server";
 import { readState } from "./media-store.server";
 import { remind } from "./notify.server";
 import {
@@ -124,7 +125,8 @@ async function route(request: Request): Promise<Response> {
   const sample = isLocalhost(request) ? sampleLogin() : null;
 
   if (mode === "disabled") {
-    if (at === "GET session") return json({ mode, user: null, sample: null } satisfies Session);
+    if (at === "GET session")
+      return json({ mode, user: null, sample: null, google: false } satisfies Session);
     throw new AdminError("The admin panel is not switched on here.", 503);
   }
   const on = await db();
@@ -141,11 +143,14 @@ async function route(request: Request): Promise<Response> {
         permissions: actor.list(),
       },
       sample: actor ? null : sample,
+      google: googleOn(),
     } satisfies Session);
   if (at === "POST login") {
     const b = await body(request, z.object({ email: text(200), password: z.string().max(200) }));
     return json({ ok: true }, 200, [await login(on, request, b.email, b.password)]);
   }
+  if (at === "GET google")
+    return parts[1] === "callback" ? finishGoogle(on, request) : startGoogle(on, request);
   if (at === "POST logout") {
     await logout(on, request);
     return json({ ok: true }, 200, [sessionCookie(request, "", 0)]);
@@ -549,7 +554,12 @@ async function adminRoutes(
     case "GET users":
       return ok(await listUsers(on, actor));
     case "POST users": {
-      if (!id) return ok(await inviteUser(on, actor, await body(request, userInput)));
+      if (!id) {
+        const input = await body(request, userInput);
+        const made = await inviteUser(on, actor, input);
+        await allowGoogle(input.email);
+        return ok({ ...made, google: googleOn() });
+      }
       if (action === "status") {
         await setUserStatus(
           on,
@@ -566,9 +576,12 @@ async function adminRoutes(
       if (action === "reset") return ok(await resetLink(on, actor, id));
       return null;
     }
-    case "PUT users":
-      await updateUser(on, actor, id, await body(request, userInput));
+    case "PUT users": {
+      const input = await body(request, userInput);
+      await updateUser(on, actor, id, input);
+      await allowGoogle(input.email);
       return ok();
+    }
     case "GET roles":
       return ok(await listRoles(on, actor));
     case "POST roles": {

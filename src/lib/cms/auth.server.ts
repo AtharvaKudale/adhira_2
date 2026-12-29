@@ -41,18 +41,19 @@ export class Actor {
 /** Automatic work such as scheduled publishing. */
 export const SYSTEM = new Actor("", "Scheduled publishing", "", [], new Set(), "");
 
-function cookie(request: Request, name: string) {
+export function cookie(request: Request, name: string) {
   const found = (request.headers.get("cookie") ?? "")
     .split(/;\s*/)
     .find((c) => c.startsWith(`${name}=`));
   return found ? decodeURIComponent(found.slice(name.length + 1)) : null;
 }
 
+export const isHttps = (request: Request) =>
+  new URL(request.url).protocol === "https:" ||
+  request.headers.get("x-forwarded-proto") === "https";
+
 export function sessionCookie(request: Request, value: string, seconds: number) {
-  const https =
-    new URL(request.url).protocol === "https:" ||
-    request.headers.get("x-forwarded-proto") === "https";
-  return `${COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${https ? "; Secure" : ""}`;
+  return `${COOKIE}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${isHttps(request) ? "; Secure" : ""}`;
 }
 
 /** On Vercel the platform sets this header itself, so a visitor can't choose the value. */
@@ -170,7 +171,7 @@ export async function currentActor(on: Db, request: Request): Promise<Actor | nu
   return loadActor(on, s.user_id, ipOf(request), id);
 }
 
-async function startSession(on: Db, request: Request, userId: string) {
+export async function startSession(on: Db, request: Request, userId: string) {
   const [setting] = await on.query<{ hours: number | null }>(
     "select (live->>'sessionHours')::numeric::int as hours from adhira.documents where id = 'settings'",
   );
