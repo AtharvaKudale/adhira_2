@@ -12,7 +12,8 @@ export function env(name: string): string | undefined {
       // No filesystem on this host: settings come from the environment itself.
     }
   }
-  return process.env[name] || undefined;
+  // Values copied from a file into a host's settings often bring a quote or a space along.
+  return process.env[name]?.trim().replace(/^["']+|["']+$/g, "") || undefined;
 }
 
 /**
