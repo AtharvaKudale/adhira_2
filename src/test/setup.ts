@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
 
+// Tests must never reach the real database or storage named in .env.local.
+for (const name of ["DATABASE_URL", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"])
+  process.env[name] = "";
+
 // Database tests against a real Postgres server still keep their files in a temporary folder.
 if (process.env["TEST_DATABASE_URL"])
   vi.doMock("@/lib/media/store.server", async (original) => {
