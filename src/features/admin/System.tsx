@@ -129,7 +129,7 @@ export function Users({ id }: { id: string }) {
         )}
       </div>
       <State of={list} empty={shown.length === 0 && "Nobody matches."}>
-        <div className={cn(panel, "overflow-x-auto")}>
+        <div className={cn(panel, "relative overflow-x-auto")}>
           <table className="w-full text-left text-sm">
             <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
               <tr>
@@ -1351,7 +1351,7 @@ export function SeoScreen({ id }: { id: string }) {
                   website.
                 </Notice>
               )}
-              <div className={cn(panel, "overflow-x-auto")}>
+              <div className={cn(panel, "relative overflow-x-auto")}>
                 <table className="w-full text-left text-sm">
                   <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
                     <tr>
@@ -1603,7 +1603,7 @@ export function Reports({ id }: { id: string }) {
         </div>
         <State of={data} empty={r?.rows.length === 0 && "Nothing was recorded in this period."}>
           {r && (
-            <div className={cn(panel, "overflow-x-auto")}>
+            <div className={cn(panel, "relative overflow-x-auto")}>
               <table className="w-full text-left text-sm">
                 <caption className="sr-only">{r.title}</caption>
                 <thead className="border-b border-border bg-muted text-xs text-muted-foreground">

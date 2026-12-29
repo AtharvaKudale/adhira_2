@@ -29,6 +29,7 @@ import {
 
 type Part = { items: Row[]; names: Record<string, string> };
 type Profile = {
+  hiddenStages: string[];
   record: Row;
   names: Record<string, string>;
   activities: { id: string; at: string; kind: string; body: string; by: string }[];
@@ -115,11 +116,13 @@ export function ContactLinks({
 export function StageSelect({
   id,
   stage,
+  hidden,
   onMoved,
   disabled,
 }: {
   id: string;
   stage: string;
+  hidden: string[];
   onMoved: () => void;
   disabled?: boolean;
 }) {
@@ -151,7 +154,7 @@ export function StageSelect({
         }}
         className={cn(fieldClass, "min-h-9 w-auto py-1")}
       >
-        {STAGES.map((s) => (
+        {STAGES.filter((s) => s === stage || !hidden.includes(s)).map((s) => (
           <option key={s}>{s}</option>
         ))}
       </select>
@@ -301,6 +304,7 @@ export function PersonPage({ party, id }: { party: Party; id: string }) {
           <StageSelect
             id={id}
             stage={String(r["stage"])}
+            hidden={p.hiddenStages}
             disabled={!edit}
             onMoved={() => void load.reload()}
           />
@@ -666,6 +670,7 @@ function Board() {
     items: Card[];
     counts: Record<string, number>;
     names: Record<string, string>;
+    hiddenStages: string[];
   }>(`board?q=${encodeURIComponent(text)}&owner=${owner ?? ""}`);
   const { error, run } = useAction();
   const { confirm, dialog } = useConfirm();
@@ -722,91 +727,95 @@ function Board() {
           aria-label="Leads by stage"
           tabIndex={0}
         >
-          {STAGES.map((stage) => {
-            const cards = list.data?.items.filter((c) => c.stage === stage) ?? [];
-            const n = list.data?.counts[stage] ?? 0;
-            return (
-              <section
-                key={stage}
-                aria-label={`${stage}, ${n}`}
-                onDragOver={(e) => {
-                  if (!edit) return;
-                  e.preventDefault();
-                  setOver(stage);
-                }}
-                onDragLeave={() => setOver((now) => (now === stage ? "" : now))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setOver("");
-                  void move(e.dataTransfer.getData("text/plain"), stage);
-                }}
-                className={cn(
-                  "w-68 shrink-0 rounded-lg border border-border bg-secondary/60 p-3",
-                  over === stage && "border-primary bg-primary/10",
-                )}
-              >
-                <h3 className="flex items-center justify-between text-sm font-semibold text-primary">
-                  {stage} <span className="text-xs font-medium text-muted-foreground">{n}</span>
-                </h3>
-                <ul className="mt-3 space-y-2.5">
-                  {cards.map((c) => (
-                    <li
-                      key={c.id}
-                      draggable={edit}
-                      onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
-                      className={cn(
-                        "rounded-md border border-border bg-card p-3 text-sm",
-                        edit && "cursor-grab",
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={() => go("leads", c.id)}
-                          className="min-w-0 cursor-pointer truncate text-left font-medium text-primary hover:underline"
-                        >
-                          {c.name}
-                        </button>
-                        {(c.priority === "High" || c.priority === "Urgent") && (
-                          <Badge tone={c.priority === "Urgent" ? "red" : "amber"}>
-                            {c.priority}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="mt-1 truncate text-xs text-muted-foreground">
-                        {(c.property_id && list.data?.names[c.property_id]) ||
-                          c.interest ||
-                          "No property given"}
-                      </p>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {(c.assigned_to && list.data?.names[c.assigned_to]) || "Not assigned"}
-                      </p>
-                      <div className="mt-2.5 flex items-center justify-between gap-2">
-                        <ContactLinks small phone={c.phone} name={c.name} />
-                        {edit && (
-                          <select
-                            aria-label={`Move ${c.name} to`}
-                            value={stage}
-                            onChange={(e) => void move(c.id, e.target.value)}
-                            className="h-8 max-w-30 rounded-md border border-border bg-card px-1 text-xs"
-                          >
-                            {STAGES.map((s) => (
-                              <option key={s}>{s}</option>
-                            ))}
-                          </select>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                  {n > cards.length && (
-                    <li className="text-xs text-muted-foreground">
-                      and {n - cards.length} more in the table view
-                    </li>
+          {STAGES.filter((s) => list.data?.counts[s] || !list.data?.hiddenStages.includes(s)).map(
+            (stage) => {
+              const cards = list.data?.items.filter((c) => c.stage === stage) ?? [];
+              const n = list.data?.counts[stage] ?? 0;
+              return (
+                <section
+                  key={stage}
+                  aria-label={`${stage}, ${n}`}
+                  onDragOver={(e) => {
+                    if (!edit) return;
+                    e.preventDefault();
+                    setOver(stage);
+                  }}
+                  onDragLeave={() => setOver((now) => (now === stage ? "" : now))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setOver("");
+                    void move(e.dataTransfer.getData("text/plain"), stage);
+                  }}
+                  className={cn(
+                    "w-68 shrink-0 rounded-lg border border-border bg-secondary/60 p-3",
+                    over === stage && "border-primary bg-primary/10",
                   )}
-                </ul>
-              </section>
-            );
-          })}
+                >
+                  <h3 className="flex items-center justify-between text-sm font-semibold text-primary">
+                    {stage} <span className="text-xs font-medium text-muted-foreground">{n}</span>
+                  </h3>
+                  <ul className="mt-3 space-y-2.5">
+                    {cards.map((c) => (
+                      <li
+                        key={c.id}
+                        draggable={edit}
+                        onDragStart={(e) => e.dataTransfer.setData("text/plain", c.id)}
+                        className={cn(
+                          "rounded-md border border-border bg-card p-3 text-sm",
+                          edit && "cursor-grab",
+                        )}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => go("leads", c.id)}
+                            className="min-w-0 cursor-pointer truncate text-left font-medium text-primary hover:underline"
+                          >
+                            {c.name}
+                          </button>
+                          {(c.priority === "High" || c.priority === "Urgent") && (
+                            <Badge tone={c.priority === "Urgent" ? "red" : "amber"}>
+                              {c.priority}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="mt-1 truncate text-xs text-muted-foreground">
+                          {(c.property_id && list.data?.names[c.property_id]) ||
+                            c.interest ||
+                            "No property given"}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          {(c.assigned_to && list.data?.names[c.assigned_to]) || "Not assigned"}
+                        </p>
+                        <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <ContactLinks small phone={c.phone} name={c.name} />
+                          {edit && (
+                            <select
+                              aria-label={`Move ${c.name} to`}
+                              value={stage}
+                              onChange={(e) => void move(c.id, e.target.value)}
+                              className="h-8 max-w-30 rounded-md border border-border bg-card px-1 text-xs"
+                            >
+                              {STAGES.filter(
+                                (s) => s === stage || !list.data?.hiddenStages.includes(s),
+                              ).map((s) => (
+                                <option key={s}>{s}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                    {n > cards.length && (
+                      <li className="text-xs text-muted-foreground">
+                        and {n - cards.length} more in the table view
+                      </li>
+                    )}
+                  </ul>
+                </section>
+              );
+            },
+          )}
         </div>
       </State>
       {adding && (

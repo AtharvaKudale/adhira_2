@@ -519,7 +519,7 @@ export function RecordList({
           </Empty>
         ) : (
           <>
-            <div className={cn(panel, "overflow-x-auto")}>
+            <div className={cn(panel, "relative overflow-x-auto")}>
               <table className="w-full text-left text-sm">
                 <thead className="border-b border-border bg-muted text-xs text-muted-foreground">
                   <tr>

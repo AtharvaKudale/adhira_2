@@ -16,7 +16,7 @@ bun run dev
 ## Where the images and files are
 - All website images and the logo are real `.webp` files in `src/assets/` (imported directly by Vite — no Lovable proxy or `.asset.json` files needed).
 - Browser tab icon: `public/favicon.png`
-- Website text, project details, contact info and image imports: `src/lib/content.ts`
+- Website text, project details and contact info are changed at `/admin`. The original values are in `src/lib/content.ts`
 - Page sections: `src/components/site/`
 - Colours, typography and scroll animations: `src/styles.css`
 - Page assembly: `src/routes/index.tsx`
@@ -28,5 +28,7 @@ bun run build
 bun run test
 ```
 
-## Changing images
-Images can be changed at `/admin` without editing code. See `docs/IMAGES.md`.
+## Admin panel
+- Setting it up: `docs/admin/SETUP.md`
+- What is covered and tested: `docs/admin/feature-gap-audit.md`
+- Images: `docs/IMAGES.md`

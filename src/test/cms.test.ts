@@ -684,6 +684,9 @@ describe("customers and sales", () => {
     ).toBe(400);
     await post(`person/leads/${a["id"]}/stage`, { stage: "Lost", reason: "Bought elsewhere" });
     expect((await get("board"))["counts"]["Lost"]).toBe(1);
+    await edit("documents/settings", { hiddenStages: ["On Hold"] });
+    await publish("documents/settings");
+    expect((await get("board"))["hiddenStages"]).toEqual(["On Hold"]);
     expect(await post("data/leads/bulk", { ids: [a["id"]], action: "archive" })).toMatchObject({
       done: 1,
     });

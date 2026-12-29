@@ -27,7 +27,7 @@ export function Files({
         <div>
           <h3 className="font-semibold text-primary">Private documents</h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            PDF, Word, Excel, JPG or PNG, up to 10 MB. Only staff with access can open them.
+            PDF, Word, Excel, JPG or PNG, up to 4 MB. Only staff with access can open them.
           </p>
         </div>
         {canAdd && (

@@ -11,9 +11,7 @@ Test images are kept in `.data/`, which git ignores. This mode refuses to run on
 
 ## Switch it on for the live site
 
-1. Run `docs/supabase-images.sql` in the Supabase SQL editor. It adds two tables and one private bucket and changes nothing that exists.
-2. In Vercel, set `ADMIN_MODE=supabase`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, then deploy.
-3. Sign in at `/admin` with a staff account whose role is `SUPER_ADMIN` or `EDITOR`.
+Follow [admin/SETUP.md](admin/SETUP.md). It covers images together with the rest of the admin panel.
 
 Conversion needs a Node host such as Vercel. The image library does not run on Cloudflare Workers.
 
@@ -35,7 +33,7 @@ Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` and `CLOUDINARY_API_SECRET` on
 | Admin screens | `src/features/admin/` |
 
 - Accepted: PNG, JPG, WebP, AVIF and TIFF, up to 20 MB and 60 megapixels. HEIC, BMP and GIF are refused with an explanation because the image library can't read them safely here.
-- File names contain a hash of the contents, so a replaced image always has a new address and no cache needs clearing. Visitors see a change within 30 seconds.
+- File names contain a hash of the contents, so a replaced image always has a new address and no cache needs clearing. Visitors see a change the next time a page loads.
 - Originals and drafts are private. Published WebP files are public.
 - An image can't be deleted while the site, a draft or one of the last 20 saved versions uses it.
 - Request limits are counted per server instance, so on Vercel they are approximate.

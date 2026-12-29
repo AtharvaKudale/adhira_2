@@ -24,39 +24,45 @@ import {
   uploaded,
 } from "./media-helper";
 
-describe("publishing", () => {
-  it("82, 83, 86, 88, 98 replaces hero and cover, serves WebP, and changes address on replacement", async () => {
-    const first = (await uploaded(await picture().jpeg().toBuffer(), "one.jpg", "hero")).asset;
-    await ok(await place("hero.0", first));
-    await ok(await place("project.vedpuram.cover", first));
-    expect((await publishedImages())["hero.0"]).toBeUndefined();
-    expect(
-      (await media(`/media/${first.variants[0]!.key}`)).status,
-      "102 drafts have no public address",
-    ).toBe(404);
-    await publish();
-    const live = (await publishedImages())["hero.0"]![0]!;
-    expect((await publishedImages())["project.vedpuram.cover"]![0]!.mediaId).toBe(first.id);
-    const res = await media(live.src);
-    expect(res.headers.get("content-type")).toBe("image/webp");
-    expect(res.headers.get("cache-control")).toContain("immutable");
-    expect(sniff(Buffer.from(await res.arrayBuffer()))).toBe("webp");
-    expect(live.srcSet.split(", ")).toHaveLength(first.variants.length);
+// These two check /media and the sample login, which exist only in local test mode.
+const hosted = Boolean(process.env["TEST_DATABASE_URL"]);
 
-    const second = (await uploaded(await picture().jpeg().toBuffer(), "two.jpg", "hero")).asset;
-    await ok(await call(`assets/${first.id}/replace`, "POST", { newId: second.id }));
-    expect(
-      (await publishedImages())["hero.0"]![0]!.mediaId,
-      "still the old one until published",
-    ).toBe(first.id);
-    await publish();
-    const now = await publishedImages();
-    expect([now["hero.0"]![0]!.mediaId, now["project.vedpuram.cover"]![0]!.mediaId]).toEqual([
-      second.id,
-      second.id,
-    ]);
-    expect(now["hero.0"]![0]!.src).not.toBe(live.src);
-  });
+describe("publishing", () => {
+  it.skipIf(hosted)(
+    "82, 83, 86, 88, 98 replaces hero and cover, serves WebP, and changes address on replacement",
+    async () => {
+      const first = (await uploaded(await picture().jpeg().toBuffer(), "one.jpg", "hero")).asset;
+      await ok(await place("hero.0", first));
+      await ok(await place("project.vedpuram.cover", first));
+      expect((await publishedImages())["hero.0"]).toBeUndefined();
+      expect(
+        (await media(`/media/${first.variants[0]!.key}`)).status,
+        "102 drafts have no public address",
+      ).toBe(404);
+      await publish();
+      const live = (await publishedImages())["hero.0"]![0]!;
+      expect((await publishedImages())["project.vedpuram.cover"]![0]!.mediaId).toBe(first.id);
+      const res = await media(live.src);
+      expect(res.headers.get("content-type")).toBe("image/webp");
+      expect(res.headers.get("cache-control")).toContain("immutable");
+      expect(sniff(Buffer.from(await res.arrayBuffer()))).toBe("webp");
+      expect(live.srcSet.split(", ")).toHaveLength(first.variants.length);
+
+      const second = (await uploaded(await picture().jpeg().toBuffer(), "two.jpg", "hero")).asset;
+      await ok(await call(`assets/${first.id}/replace`, "POST", { newId: second.id }));
+      expect(
+        (await publishedImages())["hero.0"]![0]!.mediaId,
+        "still the old one until published",
+      ).toBe(first.id);
+      await publish();
+      const now = await publishedImages();
+      expect([now["hero.0"]![0]!.mediaId, now["project.vedpuram.cover"]![0]!.mediaId]).toEqual([
+        second.id,
+        second.id,
+      ]);
+      expect(now["hero.0"]![0]!.src).not.toBe(live.src);
+    },
+  );
 
   it("84, 85 adds several images to a property gallery in order", async () => {
     const files = await Promise.all([1, 2, 3, 4].map(() => picture(1200, 800).jpeg().toBuffer()));
@@ -183,17 +189,24 @@ describe("access", () => {
       expect((await media(`/media/${path}`)).status, path).toBe(404);
   });
 
-  it("the test login switches itself off on a host and is hidden from other machines", async () => {
-    process.env["VERCEL"] = "1";
-    expect(adminMode()).toBe("disabled");
-    expect(
-      (await call("login", "POST", { email: "tester@adhira.test", password: "only-for-this-test" }))
-        .status,
-    ).toBe(503);
-    delete process.env["VERCEL"];
-    const res = await handleAdmin(new Request("http://192.168.1.5:8080/api/admin/session"));
-    expect(((await res.json()) as { sample: unknown }).sample).toBeNull();
-  });
+  it.skipIf(hosted)(
+    "the test login switches itself off on a host and is hidden from other machines",
+    async () => {
+      process.env["VERCEL"] = "1";
+      expect(adminMode()).toBe("disabled");
+      expect(
+        (
+          await call("login", "POST", {
+            email: "tester@adhira.test",
+            password: "only-for-this-test",
+          })
+        ).status,
+      ).toBe(503);
+      delete process.env["VERCEL"];
+      const res = await handleAdmin(new Request("http://192.168.1.5:8080/api/admin/session"));
+      expect(((await res.json()) as { sample: unknown }).sample).toBeNull();
+    },
+  );
 
   it("limits sign-in attempts", async () => {
     const tries = [];

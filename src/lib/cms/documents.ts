@@ -267,6 +267,7 @@ export const DEFAULTS = {
     leadOwner: null as string | null,
     sessionHours: 12 as number | null,
     duplicateMinutes: 10 as number | null,
+    hiddenStages: [] as string[],
   },
 };
 
@@ -965,6 +966,15 @@ export const DOCS: Record<DocKey, DocDef> = {
         min: 0,
         max: 1440,
         internal: true,
+      },
+      {
+        key: "hiddenStages",
+        label: "Lead stages you don't use",
+        kind: "multi",
+        // The others are set by the system itself, for example when a visit is booked.
+        options: ["Contact Pending", "Contacted", "Negotiation", "On Hold"],
+        internal: true,
+        help: "They disappear from the leads board and menus. Leads already there stay visible.",
       },
     ],
   },

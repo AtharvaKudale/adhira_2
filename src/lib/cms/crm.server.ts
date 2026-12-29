@@ -1,5 +1,6 @@
 import { AdminError } from "@/lib/media/config.server";
 import { audit, type Actor } from "./auth.server";
+import type { Docs } from "./documents";
 import { masterRefs, priceLabel, type PropertyData } from "./catalog";
 import { asJson, json, rows, type Db, type Row } from "./db.server";
 import { act, def, find, namesFor, save } from "./records.server";
@@ -7,6 +8,14 @@ import { RECORDS } from "./resources";
 
 type Party = "leads" | "customers";
 const column = (p: Party) => (p === "leads" ? "lead_id" : "customer_id");
+
+/** Stages the owner switched off in Website settings. */
+async function hiddenStages(on: Db) {
+  const [s] = await on.query<{ live: Partial<Docs["settings"]> | null }>(
+    "select live from adhira.documents where id = 'settings'",
+  );
+  return s?.live?.hiddenStages ?? [];
+}
 
 /** Everything about one person, limited to the modules this member of staff may open. */
 export async function profile(on: Db, actor: Actor, party: Party, id: string) {
@@ -57,6 +66,7 @@ export async function profile(on: Db, actor: Actor, party: Party, id: string) {
     leads,
     shortlist,
     duplicates,
+    hiddenStages: party === "leads" ? await hiddenStages(on) : [],
   };
 }
 
@@ -403,6 +413,7 @@ export async function board(on: Db, actor: Actor, q: string, owner: string) {
     items,
     counts: Object.fromEntries(counts.map((c) => [c.stage, c.n])),
     names: await namesFor(on, RECORDS["leads"]!, items),
+    hiddenStages: await hiddenStages(on),
   };
 }
 

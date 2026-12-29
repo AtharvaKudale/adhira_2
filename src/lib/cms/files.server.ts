@@ -6,7 +6,8 @@ import { find } from "./records.server";
 
 /* Private documents: brochures, agreements, floor plans as PDF. Never given a public address. */
 
-const MAX = 10 * 1024 * 1024;
+// Vercel refuses larger requests before they reach this code.
+const MAX = 4 * 1024 * 1024;
 const TYPES: Record<string, [string, (b: Buffer) => boolean]> = {
   pdf: ["application/pdf", (b) => b.subarray(0, 5).toString("latin1") === "%PDF-"],
   jpg: ["image/jpeg", (b) => b[0] === 0xff && b[1] === 0xd8],
@@ -63,9 +64,9 @@ export async function addFile(
   const type = Object.hasOwn(TYPES, ext) ? TYPES[ext] : undefined;
   if (!type) throw new AdminError("Choose a PDF, Word, Excel, JPG or PNG file.", 415);
   if (Number(request.headers.get("content-length") ?? 0) > MAX)
-    throw new AdminError("The file is larger than 10 MB.", 413);
+    throw new AdminError("The file is larger than 4 MB.", 413);
   const data = Buffer.from(await request.arrayBuffer());
-  if (data.length > MAX) throw new AdminError("The file is larger than 10 MB.", 413);
+  if (data.length > MAX) throw new AdminError("The file is larger than 4 MB.", 413);
   if (!data.length || !type[1](data))
     throw new AdminError("The file is empty, or is not what its name says.", 415);
   const key = `documents/${crypto.randomUUID()}`;

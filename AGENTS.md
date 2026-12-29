@@ -1,9 +1,10 @@
 ## Project rules
 
 - One-page site: every section is a component in `src/components/site/`, assembled in `src/routes/index.tsx`. Why: the brief is a single landing page with in-page anchors.
-- All company, project, FAQ and review copy and the built-in images live in `src/lib/content.ts`. Why: one place to correct client facts.
-- Images published from `/admin` replace the built-in ones through `useSiteImages()`. A new public image needs a slot in `src/lib/media/slots.ts`. Why: every image must be changeable without code. See `docs/IMAGES.md`.
-- The admin panel manages images only (V3.1 addendum, sections 39 to 53). The enquiry form only opens WhatsApp via `src/lib/enquiry.ts`. Why: stated in the brief.
+- Website text, properties and articles are edited in `/admin` and read through `useSite()`. `src/lib/content.ts` holds only the original values, used to fill a new database. A new public text needs a field in `src/lib/cms/documents.ts`. Why: the owner must be able to change everything without code (V4.0). See `docs/admin/technical.md`.
+- A new public image needs a slot in `src/lib/media/slots.ts` or `src/lib/cms/slots.ts`. Why: every image must be changeable without code. See `docs/IMAGES.md`.
+- Every admin address checks its own permission on the server (`actor.need`). The admin database is the `adhira` schema in `src/lib/cms/schema.server.ts`; add a new migration there and never change an old one. Why: applied migrations are not run again.
+- The enquiry form opens WhatsApp and also saves a lead. Nothing is ever sent automatically. Why: stated in V4.0.
 - The admin look (navy sidebar, Plus Jakarta Sans, colours) is set in `src/features/admin/admin.css`, scoped to `.admin-root`; screens are listed in `src/features/admin/sections.ts`. Why: it follows the owner's existing Adhira CMS and must not leak into the public site.
 - The public design is locked. Changes under `/admin` must not alter public markup, classes or layout. Why: stated in V3.1.
 - Motion is CSS inside `prefers-reduced-motion: no-preference`; ScrollReveals only observes visibility after hydration and reveals content once. Why: cross-browser reveals without hiding content when JavaScript or motion is unavailable.
