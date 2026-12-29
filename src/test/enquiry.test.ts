@@ -25,7 +25,7 @@ describe("site visit enquiry", () => {
 
   it("sends the details to the company WhatsApp number", () => {
     const url = whatsAppUrl(buildEnquiryMessage(base));
-    expect(url.startsWith("https://wa.me/918956393483?text=")).toBe(true);
+    expect(url.startsWith("https://wa.me/919265904773?text=")).toBe(true);
     const text = decodeURIComponent(url.split("text=")[1] ?? "");
     expect(text).toContain("Name: Asha Kulkarni");
     expect(text).toContain("Phone: +91 9876543210");
