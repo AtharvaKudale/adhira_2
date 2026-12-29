@@ -385,6 +385,23 @@ describe("people and roles", () => {
     ).toBe(401);
   });
 
+  it("a person can hold every role, and a refused form names the field", async () => {
+    const person = {
+      name: "Every Role",
+      email: "every@adhira.test",
+      phone: "",
+      job_title: "",
+      department: "",
+      photo: "",
+      notes: "",
+      manager_id: null,
+      roles: DEFAULT_ROLES.map((r) => r.id),
+    };
+    expect((await post("users", person))["path"]).toContain("welcome=");
+    const res = await call("users", "POST", { ...person, job_title: "x".repeat(200) });
+    expect((await res.json())["error"]).toContain("job title");
+  });
+
   it("invitation links work once, and never show the password", async () => {
     const u = await person("once", ["read-only"]);
     expect(
@@ -413,8 +430,8 @@ describe("people and roles", () => {
         admin.as,
       ),
     ).toBe(403);
-    const owner = ((await get("users")) as unknown as Any[]).find((x) =>
-      x["roles"].includes("super-admin"),
+    const owner = ((await get("users")) as unknown as Any[]).find(
+      (x) => x["status"] === "active" && x["roles"].includes("super-admin"),
     )!;
     expect(
       await status(`users/${owner["id"]}/status`, "POST", { status: "suspended" }, admin.as),

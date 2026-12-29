@@ -20,10 +20,14 @@ export async function body<T>(request: Request, schema: z.ZodType<T>, max = 3_00
     throw new AdminError("That is too much to save at once.", 413);
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
-    const message = parsed.error.issues[0]?.message ?? "";
+    const issue = parsed.error.issues[0];
+    const message = issue?.message ?? "";
+    const field = String(issue?.path[0] ?? "").replace(/_/g, " ");
     // Our own messages end with a full stop; the library's do not.
     throw new AdminError(
-      message.endsWith(".") ? message : "Some of the details are missing or not valid.",
+      message.endsWith(".")
+        ? message
+        : `Some of the details are missing or not valid${field ? `. Check: ${field}` : ""}.`,
     );
   }
   return parsed.data;

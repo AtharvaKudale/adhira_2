@@ -17,7 +17,7 @@ export const userInput = z.strictObject({
   photo: text(60),
   notes: text(1000),
   manager_id: z.uuid().nullable(),
-  roles: z.array(z.string().max(80)).min(1, "Choose at least one role.").max(10),
+  roles: z.array(z.string().max(80)).min(1, "Choose at least one role.").max(100),
 });
 type UserInput = z.infer<typeof userInput>;
 
