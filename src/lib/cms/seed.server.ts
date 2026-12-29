@@ -35,25 +35,32 @@ export async function seed(raw: Db) {
       ]);
     };
 
-    for (const r of DEFAULT_ROLES) {
-      const [added] = await tx.query(
-        "insert into adhira.roles (id, name, description, system) values ($1, $2, $3, true) on conflict do nothing returning id",
-        [r.id, r.name, r.description],
-      );
-      // System roles can't be edited, so they follow the code when a new permission appears.
-      if (added || r.id === SUPER_ADMIN)
-        for (const p of r.permissions)
-          await tx.query(
-            "insert into adhira.role_permissions values ($1, $2) on conflict do nothing",
-            [r.id, p],
-          );
-    }
+    // This runs at every server start, so each part is one query: the database can be far away.
+    const added = new Set(
+      (
+        await tx.query<{ id: string }>(
+          `insert into adhira.roles (id, name, description, system)
+           select r->>'id', r->>'name', r->>'description', true
+           from jsonb_array_elements($1::text::jsonb) r on conflict do nothing returning id`,
+          [json(DEFAULT_ROLES)],
+        )
+      ).map((r) => r.id),
+    );
+    // System roles can't be edited, so they follow the code when a new permission appears.
+    const permissions = DEFAULT_ROLES.filter((r) => added.has(r.id) || r.id === SUPER_ADMIN);
+    await tx.query(
+      `insert into adhira.role_permissions
+       select r->>'id', p from jsonb_array_elements($1::text::jsonb) r,
+         jsonb_array_elements_text(r->'permissions') p on conflict do nothing`,
+      [json(permissions)],
+    );
 
-    for (const key of DOC_KEYS)
-      await tx.query(
-        "insert into adhira.documents (id, draft, live, published_at, published_by) values ($1, $2::text::jsonb, $2::text::jsonb, now(), 'Original website') on conflict do nothing",
-        [key, json(DEFAULTS[key])],
-      );
+    await tx.query(
+      `insert into adhira.documents (id, draft, live, published_at, published_by)
+       select d->>'id', d->'data', d->'data', now(), 'Original website'
+       from jsonb_array_elements($1::text::jsonb) d on conflict do nothing`,
+      [json(DOC_KEYS.map((id) => ({ id, data: DEFAULTS[id] })))],
+    );
 
     await once("catalog", async () => {
       let position = 0;
