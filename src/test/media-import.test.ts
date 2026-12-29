@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { checkImportUrl, fetchImage, isPublicAddress } from "@/lib/media/import-url.server";
 import { processImage } from "@/lib/media/pipeline.server";
 import { MediaService } from "@/lib/media/service.server";
-import { LocalStore } from "@/lib/media/store.server";
+import { db } from "@/lib/cms/db.server";
+import { DbStore } from "@/lib/cms/media-store.server";
 import { compressionPercent, type MediaAsset } from "@/lib/media/types";
 import { call, library, ok, picture, upload, uploaded } from "./media-helper";
 
@@ -277,7 +278,7 @@ describe("import from address", () => {
   });
 
   it("71 a valid image is imported, converted and saved; a failed one leaves nothing behind", async () => {
-    const service = new MediaService(new LocalStore(), "tester");
+    const service = new MediaService(new DbStore(await db()), "tester");
     const jpg = await picture().jpeg().toBuffer();
     const { asset } = await service.importUrl(
       "https://images.pexels.com/photos/1/land.jpg",

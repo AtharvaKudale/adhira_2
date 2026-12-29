@@ -1,71 +1,275 @@
 import {
+  Activity,
+  BadgeIndianRupee,
+  BarChart3,
+  Bell,
   Building2,
-  GalleryHorizontalEnd,
-  History,
+  CalendarDays,
+  CheckSquare,
+  DatabaseBackup,
+  FileClock,
+  FileText,
+  Handshake,
   Image,
+  Info,
+  KeyRound,
   Layers,
   LayoutDashboard,
+  ListTree,
+  MapPinned,
+  Menu,
+  PanelBottom,
   PanelsTopLeft,
+  Plug,
+  ScrollText,
+  Search,
+  Settings,
+  ShieldCheck,
+  Star,
+  Undo2,
+  UserCog,
+  Users,
+  UsersRound,
+  type LucideIcon,
 } from "lucide-react";
-import { slots } from "@/lib/media/slots";
 import type { Library } from "@/lib/media/types";
 
+type Section = {
+  id: string;
+  group: string;
+  label: string;
+  hint: string;
+  icon: LucideIcon;
+  /** Any one of these opens the screen. Empty means everyone who is signed in. */
+  needs: readonly string[];
+};
+const s = (
+  group: string,
+  id: string,
+  label: string,
+  hint: string,
+  icon: LucideIcon,
+  ...needs: string[]
+) => ({ id, group, label, hint, icon, needs }) as const;
+
+const LISTS = ["lists.view", "categories.view", "amenities.view"];
+
 export const SECTIONS = [
-  {
-    id: "dashboard",
-    label: "Dashboard",
-    title: "Dashboard Overview",
-    hint: "What is on the website now",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "hero",
-    label: "Hero Banners",
-    title: "Hero Banners",
-    hint: "The large photos at the top of the homepage",
-    icon: Layers,
-  },
-  {
-    id: "projects",
-    label: "Projects",
-    title: "Projects",
-    hint: "Cover photos, plans and galleries",
-    icon: Building2,
-  },
-  {
-    id: "gallery",
-    label: "Gallery",
-    title: "Gallery",
-    hint: "The photo gallery on the homepage",
-    icon: GalleryHorizontalEnd,
-  },
-  {
-    id: "pages",
-    label: "Page Images",
-    title: "Page Images",
-    hint: "About photo, domains and logo",
-    icon: PanelsTopLeft,
-  },
-  {
-    id: "media",
-    label: "Media Library",
-    title: "Media Library",
-    hint: "Every image you have added",
-    icon: Image,
-  },
-  {
-    id: "history",
-    label: "Saved Versions",
-    title: "Saved Versions",
-    hint: "Go back to an earlier set of images",
-    icon: History,
-  },
-] as const;
+  s(
+    "Overview",
+    "dashboard",
+    "Dashboard",
+    "What needs attention today",
+    LayoutDashboard,
+    "dashboard.view",
+  ),
+  s(
+    "Overview",
+    "drafts",
+    "Drafts and Publishing",
+    "Saved work that visitors can't see yet, and planned dates",
+    FileClock,
+    "dashboard.view",
+  ),
+  s("Overview", "notifications", "Notifications", "Messages for you", Bell),
+  s(
+    "Properties",
+    "properties",
+    "Properties",
+    "Add, edit and publish projects",
+    Building2,
+    "properties.view",
+  ),
+  s(
+    "Properties",
+    "featured",
+    "Featured and Order",
+    "Which properties come first on the homepage",
+    Star,
+    "properties.view",
+  ),
+  s(
+    "Properties",
+    "lists",
+    "Property Lists",
+    "Types, amenities, places and other choices",
+    ListTree,
+    ...LISTS,
+  ),
+  s(
+    "Website",
+    "website",
+    "Website Pages",
+    "Every page and section of the site",
+    PanelsTopLeft,
+    "sections.view",
+    "hero.view",
+    "header.view",
+    "footer.view",
+    "business.view",
+  ),
+  s("Website", "hero", "Hero", "The first screen of the homepage", Layers, "hero.view"),
+  s("Website", "header", "Header and Menu", "Logo, menu links and button", Menu, "header.view"),
+  s(
+    "Website",
+    "footer",
+    "Footer",
+    "Links, office details and copyright line",
+    PanelBottom,
+    "footer.view",
+  ),
+  s(
+    "Website",
+    "business",
+    "Business Information",
+    "Phone, WhatsApp, address and hours, used across the site",
+    Info,
+    "business.view",
+  ),
+  s("Website", "articles", "Articles", "Blogs and guides", FileText, "articles.view"),
+  s("Website", "media", "Media Library", "Every image you have added", Image, "media.view"),
+  s(
+    "Website",
+    "embeds",
+    "Maps and Embeds",
+    "Google Maps, videos and tours in use",
+    MapPinned,
+    "business.view",
+    "properties.view",
+    "sections.view",
+  ),
+  s("Website", "seo", "SEO", "Search results and shared links", Search, "seo.view"),
+  s(
+    "Website",
+    "redirects",
+    "Redirects",
+    "Send old addresses to the right page",
+    Undo2,
+    "redirects.view",
+  ),
+  s("Customers and sales", "leads", "Leads", "Everyone who enquired", UsersRound, "leads.view"),
+  s(
+    "Customers and sales",
+    "customers",
+    "Customers",
+    "People you do business with",
+    Users,
+    "customers.view",
+  ),
+  s(
+    "Customers and sales",
+    "tasks",
+    "Follow-ups and Tasks",
+    "What has to be done, and when",
+    CheckSquare,
+    "tasks.view",
+  ),
+  s(
+    "Customers and sales",
+    "visits",
+    "Site Visits",
+    "Who is seeing which property, and when",
+    MapPinned,
+    "visits.view",
+  ),
+  s(
+    "Customers and sales",
+    "calendar",
+    "Calendar",
+    "Follow-ups and site visits by day",
+    CalendarDays,
+    "tasks.view",
+    "visits.view",
+  ),
+  s(
+    "Customers and sales",
+    "deals",
+    "Bookings and Deals",
+    "From negotiation to completion",
+    Handshake,
+    "deals.view",
+  ),
+  s(
+    "Customers and sales",
+    "commissions",
+    "Commissions",
+    "Who earns what on each deal",
+    BadgeIndianRupee,
+    "commissions.view",
+  ),
+  s(
+    "Customers and sales",
+    "reports",
+    "Reports",
+    "Leads, visits, deals and team figures",
+    BarChart3,
+    "reports.view",
+  ),
+  s("Administration", "users", "Users", "Staff accounts and invitations", UserCog, "users.view"),
+  s(
+    "Administration",
+    "roles",
+    "Roles and Permissions",
+    "What each role may do",
+    KeyRound,
+    "roles.view",
+  ),
+  s("Administration", "audit", "Audit Log", "Who changed what, and when", ScrollText, "audit.view"),
+  s("Administration", "security", "Security", "Your password and signed-in devices", ShieldCheck),
+  s(
+    "Administration",
+    "integrations",
+    "Integrations",
+    "Connected services",
+    Plug,
+    "integrations.view",
+  ),
+  s(
+    "Administration",
+    "backups",
+    "Backup and Recovery",
+    "Copies of your content and records",
+    DatabaseBackup,
+    "backups.view",
+  ),
+  s(
+    "Administration",
+    "health",
+    "System Health",
+    "Checks that everything works",
+    Activity,
+    "health.view",
+  ),
+  s(
+    "Administration",
+    "settings",
+    "Website Settings",
+    "Theme switcher, enquiries and sign-in time",
+    Settings,
+    "settings.view",
+  ),
+] as const satisfies readonly Section[];
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
+export const isSection = (v: unknown): v is SectionId => SECTIONS.some((x) => x.id === v);
+export const sectionOf = (id: SectionId): Section => SECTIONS.find((x) => x.id === id)!;
 
-export const isSection = (v: unknown): v is SectionId => SECTIONS.some((s) => s.id === v);
+/** Turns "leads:<id>" or "content:hero", as stored with notifications and drafts, into a screen. */
+export function linkTarget(link: string): { section: SectionId; id?: string } | null {
+  const at = link.indexOf(":");
+  const area = at < 0 ? link : link.slice(0, at);
+  const id = at < 0 ? "" : link.slice(at + 1);
+  if (area === "content" || area === "documents")
+    return id.startsWith("seo.")
+      ? { section: "seo", id }
+      : id === "settings"
+        ? { section: "settings" }
+        : { section: "website", id };
+  return isSection(area) ? { section: area, ...(id ? { id } : {}) } : null;
+}
 
-/** Places whose draft differs from what visitors see. */
+/** Image places whose draft differs from what visitors see. */
 export const changedSlots = (library: Library) =>
-  slots.filter((s) => JSON.stringify(library.draft[s.id]) !== JSON.stringify(library.live[s.id]));
+  [...new Set([...Object.keys(library.draft), ...Object.keys(library.live)])].filter(
+    (id) => JSON.stringify(library.draft[id]) !== JSON.stringify(library.live[id]),
+  );

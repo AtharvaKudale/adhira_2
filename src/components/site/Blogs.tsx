@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { blogs, siteCopy, type BlogPost } from "@/lib/content";
+import type { BlogPost } from "@/lib/content";
+import { nn, useSite } from "@/lib/cms/site";
 import { ctaStyles, Eyebrow } from "./ui";
 
 export function Blogs() {
+  const { docs, blogs } = useSite();
+  const copy = docs.blogs;
   const [active, setActive] = useState<BlogPost | null>(null);
 
+  if (blogs.length === 0) return null;
   return (
     <section id="blogs" className="border-t border-border bg-secondary py-24 lg:py-36">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Eyebrow>Blogs & Buyer Guides</Eyebrow>
+            <Eyebrow>{copy.eyebrow}</Eyebrow>
             <h2 className="mt-6 text-5xl text-primary sm:text-6xl">
-              {siteCopy.guidesHeading}
+              {copy.heading}
             </h2>
           </div>
         </div>
@@ -24,15 +28,15 @@ export function Blogs() {
             <article key={post.id} className="reveal flex flex-col justify-between border border-border bg-background p-8 sm:p-10">
               <div>
                 <p className="flex items-center gap-3 eyebrow text-crimson-deep">
-                  <span>0{i + 1}</span>
+                  <span>{nn(i + 1)}</span>
                   <span aria-hidden className="h-3 w-px bg-border" />
                   <span>{post.eyebrow}</span>
                 </p>
-                <h3 className="mt-5 font-display text-3xl leading-tight text-primary sm:text-4xl">{siteCopy.guideTitles[i] ?? post.title}</h3>
+                <h3 className="mt-5 font-display text-3xl leading-tight text-primary sm:text-4xl">{post.cardTitle}</h3>
               </div>
               <div className="mt-8 border-t border-border pt-6">
                 <button type="button" onClick={() => setActive(post)} className={ctaStyles.lineDark}>
-                  Read Guide <ArrowRight className="size-4" strokeWidth={1.5} />
+                  {copy.buttonLabel} <ArrowRight className="size-4" strokeWidth={1.5} />
                 </button>
               </div>
             </article>
@@ -74,7 +78,7 @@ export function Blogs() {
 
               {active.comparison && (
                 <div className="overflow-x-auto border-t border-border pt-6">
-                  <h4 className="eyebrow mb-4 text-primary">Quick Comparison</h4>
+                  <h4 className="eyebrow mb-4 text-primary">{copy.comparisonLabel}</h4>
                   <table className="w-full min-w-[32rem] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-primary/20">
@@ -84,10 +88,10 @@ export function Blogs() {
                       </tr>
                     </thead>
                     <tbody>
-                      {active.comparison.rows.map((row) => (
-                        <tr key={row[0]} className="border-b border-border">
+                      {active.comparison.rows.map((row, r) => (
+                        <tr key={r} className="border-b border-border">
                           {row.map((cell, idx) => (
-                            <td key={`${row[0]}-${idx}`} className={idx === 0 ? "py-3 pr-4 font-medium text-foreground" : "py-3 pr-4 text-muted-foreground"}>
+                            <td key={idx} className={idx === 0 ? "py-3 pr-4 font-medium text-foreground" : "py-3 pr-4 text-muted-foreground"}>
                               {cell}
                             </td>
                           ))}
@@ -99,10 +103,10 @@ export function Blogs() {
               )}
 
               <div className="border-t border-border pt-6">
-                <h4 className="eyebrow text-crimson-deep">Final Thoughts</h4>
-                <p className="mt-3 text-sm leading-relaxed text-foreground/85">{active.closing}</p>
-                <a href="#visit" onClick={() => setActive(null)} className={`${ctaStyles.navy} mt-6`}>
-                  Book a Site Visit <ArrowRight className="size-4" strokeWidth={1.5} />
+                {active.closing && <h4 className="eyebrow text-crimson-deep">{copy.closingLabel}</h4>}
+                {active.closing && <p className="mt-3 text-sm leading-relaxed text-foreground/85">{active.closing}</p>}
+                <a href={copy.ctaHref} onClick={() => setActive(null)} className={`${ctaStyles.navy} mt-6`}>
+                  {copy.ctaLabel} <ArrowRight className="size-4" strokeWidth={1.5} />
                 </a>
               </div>
             </div>

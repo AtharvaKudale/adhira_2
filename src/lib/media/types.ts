@@ -176,8 +176,15 @@ export type Usage = {
 };
 
 export type Session = {
-  mode: "local" | "supabase" | "disabled";
-  email: string | null;
+  mode: "local" | "database" | "disabled";
+  user: {
+    id: string;
+    name: string;
+    email: string;
+    roles: string[];
+    isSuper: boolean;
+    permissions: string[];
+  } | null;
   /** Local test mode only: shown on the login page so the panel can be tried. */
   sample: { email: string; password: string } | null;
 };

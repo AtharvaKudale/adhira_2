@@ -2,11 +2,10 @@
 import { readdir } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { handleAdmin } from "@/lib/media/api.server";
+import { handleAdmin } from "@/lib/cms/api.server";
 import { cloudinaryUsage, sign } from "@/lib/media/cloudinary.server";
 import { adminMode } from "@/lib/media/config.server";
 import { sniff } from "@/lib/media/pipeline.server";
-import { publishedImages } from "@/lib/media/service.server";
 import { slots } from "@/lib/media/slots";
 import { LocalStore } from "@/lib/media/store.server";
 import type { MediaAsset } from "@/lib/media/types";
@@ -20,6 +19,7 @@ import {
   picture,
   place,
   publish,
+  publishedImages,
   upload,
   uploaded,
 } from "./media-helper";
@@ -164,10 +164,7 @@ describe("access", () => {
       expect((await call(path, method, method === "GET" ? undefined : {}, out)).status, path).toBe(
         401,
       );
-    const [payload] = cookie.split(".");
-    expect((await call("library", "GET", undefined, { cookie: `${payload}.forged` })).status).toBe(
-      401,
-    );
+    expect((await call("library", "GET", undefined, { cookie: `${cookie}x` })).status).toBe(401);
     expect(
       (await call("publish", "POST", {}, { origin: "https://evil.example" })).status,
       "other sites",

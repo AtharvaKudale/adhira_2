@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 const handle = async ({ request }: { request: Request }) => {
-  const { handleAdmin } = await import("@/lib/media/api.server");
+  const { handleAdmin } = await import("@/lib/cms/api.server");
   return handleAdmin(request);
 };
 

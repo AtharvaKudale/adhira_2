@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { Copy, Link as LinkIcon, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { slotById, slots } from "@/lib/media/slots";
+import { slotFor } from "@/lib/cms/slots";
+import { slots } from "@/lib/media/slots";
 import {
   ACCEPTED_LABEL,
   compressionPercent,
@@ -28,7 +29,7 @@ const STATUS: Record<MediaStatus, string> = {
 };
 
 const slotName = (id: string) => {
-  const s = slotById.get(id);
+  const s = slotFor(id);
   return s ? `${s.section}: ${s.label}` : id;
 };
 
@@ -161,9 +162,11 @@ export function MediaGrid({ library, selected, onSelect, readyOnly = false }: Gr
 export function MediaLibrary({
   library,
   reload,
+  canAdd,
 }: {
   library: Library;
   reload: () => Promise<void>;
+  canAdd: boolean;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState<"" | "upload" | "url">("");
@@ -220,7 +223,7 @@ export function MediaLibrary({
 
   return (
     <div className="space-y-6">
-      <section className={cn(panel, "space-y-4 p-6")}>
+      <section className={cn(panel, "space-y-4 p-6", !canAdd && "hidden")}>
         <div>
           <h2 className="font-semibold text-primary">Add Images</h2>
           <p className="mt-1 text-xs text-muted-foreground">

@@ -5,8 +5,19 @@ import { isSection, type SectionId } from "@/features/admin/sections";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
-  validateSearch: (search: Record<string, unknown>): { section?: SectionId } =>
-    isSection(search["section"]) ? { section: search["section"] } : {},
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { section?: SectionId; id?: string; welcome?: string } => {
+    const text = (v: unknown) =>
+      v === undefined || v === "" ? undefined : String(v).slice(0, 200);
+    const id = text(search["id"]);
+    const welcome = text(search["welcome"]);
+    return {
+      ...(isSection(search["section"]) ? { section: search["section"] } : {}),
+      ...(id ? { id } : {}),
+      ...(welcome ? { welcome } : {}),
+    };
+  },
   head: () => ({
     meta: [{ title: "Admin | Adhira Realtors" }, { name: "robots", content: "noindex, nofollow" }],
     links: [

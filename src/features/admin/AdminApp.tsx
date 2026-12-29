@@ -1,115 +1,185 @@
 import { useCallback, useEffect, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
+import { isDocKey } from "@/lib/cms/documents";
 import { company, logoUrl } from "@/lib/content";
-import type { Library, Session } from "@/lib/media/types";
+import type { Session } from "@/lib/media/types";
 import { cn } from "@/lib/utils";
 import { AdminShell } from "./AdminShell";
 import { api } from "./api";
-import { Dashboard, describeRevision } from "./Dashboard";
+import { CatalogEditor, CatalogList, FeaturedOrder } from "./Catalog";
+import { AdminProvider, useAdmin } from "./context";
+import { Dashboard, Drafts } from "./Dashboard";
 import { MediaLibrary } from "./MediaLibrary";
-import { changedSlots } from "./sections";
-import { Badge, Btn, fieldClass, formatWhen, labelClass, Notice, panel, useAction } from "./ui";
-import { ProjectImages, SectionImages } from "./WebsiteImages";
+import { Calendar, Leads, PersonPage } from "./People";
+import { PropertyLists, RecordList } from "./Records";
+import { sectionOf, SECTIONS, type SectionId } from "./sections";
+import {
+  AuditLog,
+  Backups,
+  Embeds,
+  Health,
+  Integrations,
+  Notifications,
+  Reports,
+  Roles,
+  Security,
+  SeoScreen,
+  Users,
+} from "./System";
+import { Btn, Empty, fieldClass, labelClass, Notice, panel, State, useAction, useLoad } from "./ui";
+import { DocumentEditor, WebsitePages } from "./Website";
 
 const route = getRouteApi("/admin");
 
 export function AdminApp() {
   const [session, setSession] = useState<Session | null>(null);
-  const [library, setLibrary] = useState<Library | null>(null);
-  const { section = "dashboard" } = route.useSearch();
+  const { welcome } = route.useSearch();
   const { error, run } = useAction();
-
   const refresh = useCallback(async () => setSession(await api<Session>("session")), []);
-  const reload = useCallback(async () => setLibrary(await api<Library>("library")), []);
-
   useEffect(() => void run(refresh), [run, refresh]);
-  const email = session?.email;
-  useEffect(() => {
-    if (email) void run(reload);
-  }, [email, run, reload]);
 
   if (!session) return <Centered>{error ? <Notice tone="error">{error}</Notice> : null}</Centered>;
   if (session.mode === "disabled")
     return (
       <Centered>
         <h1 className="text-xl font-semibold text-primary">Admin panel is switched off</h1>
-        <p className="mt-2 text-sm">Set ADMIN_MODE on the server to use it. See docs/IMAGES.md.</p>
+        <p className="mt-2 text-sm">
+          Set ADMIN_MODE on the server to use it. See docs/admin/SETUP.md.
+        </p>
       </Centered>
     );
-  if (!session.email) return <Login session={session} onDone={refresh} />;
+  if (welcome) return <Welcome token={welcome} onDone={refresh} />;
+  const { user } = session;
+  if (!user) return <Login session={session} onDone={refresh} />;
+  return (
+    <AdminProvider key={user.id} session={{ ...session, user }}>
+      <Panel
+        onSignOut={() =>
+          void run(async () => {
+            await api("logout", "POST");
+            await refresh();
+          })
+        }
+      />
+    </AdminProvider>
+  );
+}
 
-  const signOut = () =>
-    void run(async () => {
-      await api("logout", "POST");
-      setLibrary(null);
-      await refresh();
-    });
-  const props = library && { library, reload };
-
+function Panel({ onSignOut }: { onSignOut: () => void }) {
+  const { can, testMode, user } = useAdmin();
+  const { section, id = "" } = route.useSearch();
+  const inbox = useLoad<{ unread: number }>("notifications");
+  const allowed = (s: SectionId) => {
+    const { needs } = sectionOf(s);
+    return needs.length === 0 || can(...needs);
+  };
+  const { reload } = inbox;
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => document.visibilityState === "visible" && void reload(),
+      60_000,
+    );
+    return () => window.clearInterval(timer);
+  }, [reload]);
+  const current = section ?? SECTIONS.find((s) => allowed(s.id))!.id;
   return (
     <AdminShell
-      section={section}
-      email={session.email}
-      testMode={session.mode === "local"}
-      onSignOut={signOut}
+      section={current}
+      allowed={allowed}
+      name={user.name}
+      email={user.email}
+      testMode={testMode}
+      unread={inbox.data?.unread ?? 0}
+      onSignOut={onSignOut}
     >
-      {session.mode === "local" && (
+      {testMode && (
         <Notice>
-          Test mode. Images are saved on this computer only and the live website is not affected.
+          Test mode. Everything is saved on this computer only and the live website is not affected.
         </Notice>
       )}
-      {error && <Notice tone="error">{error}</Notice>}
-      {!props && !error && <p className="text-sm text-muted-foreground">Loading images…</p>}
-      {props && (
-        <>
-          <PublishBar {...props} />
-          {section === "dashboard" && <Dashboard library={props.library} />}
-          {section === "hero" && <SectionImages sections={["Hero"]} {...props} />}
-          {section === "projects" && <ProjectImages {...props} />}
-          {section === "gallery" && <SectionImages sections={["Gallery"]} {...props} />}
-          {section === "pages" && (
-            <SectionImages sections={["About", "Domains", "Branding"]} {...props} />
-          )}
-          {section === "media" && <MediaLibrary {...props} />}
-          {section === "history" && <History {...props} />}
-        </>
+      {allowed(current) ? (
+        <Screen key={`${current}:${id}`} section={current} id={id} onRead={reload} />
+      ) : (
+        <Empty>Your role does not include this screen. Ask a Super Admin if you need it.</Empty>
       )}
     </AdminShell>
   );
 }
 
-/** Shown on every screen while something is waiting to go live. */
-function PublishBar({ library, reload }: { library: Library; reload: () => Promise<void> }) {
-  const { busy, error, run } = useAction();
-  const [done, setDone] = useState(false);
-  const count = changedSlots(library).length;
-  return (
-    <div role="status" className="space-y-3 empty:hidden">
-      {count > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <p>
-            {count} unpublished {count === 1 ? "change" : "changes"}. Visitors still see the current
-            images.
-          </p>
-          <Btn
-            kind="primary"
-            disabled={busy}
-            onClick={() =>
-              void run(async () => {
-                await api("publish", "POST");
-                await reload();
-                setDone(true);
-              })
-            }
-          >
-            {busy ? "Publishing…" : "Publish changes"}
-          </Btn>
-        </div>
-      )}
-      {count === 0 && done && <Notice>Published. Visitors now see the new images.</Notice>}
-      {error && <Notice tone="error">{error}</Notice>}
-    </div>
-  );
+function Screen({
+  section,
+  id,
+  onRead,
+}: {
+  section: SectionId;
+  id: string;
+  onRead: () => Promise<void>;
+}) {
+  switch (section) {
+    default:
+    case "dashboard":
+      return <Dashboard />;
+    case "drafts":
+      return <Drafts />;
+    case "notifications":
+      return <Notifications onRead={onRead} />;
+    case "properties":
+    case "articles":
+      return id ? <CatalogEditor kind={section} id={id} /> : <CatalogList kind={section} />;
+    case "featured":
+      return <FeaturedOrder />;
+    case "lists":
+      return <PropertyLists id={id} />;
+    case "website":
+      return isDocKey(id) ? <DocumentEditor id={id} /> : <WebsitePages />;
+    case "hero":
+    case "header":
+    case "footer":
+    case "business":
+    case "settings":
+      return <DocumentEditor id={section} back={false} />;
+    case "media":
+      return <Media />;
+    case "embeds":
+      return <Embeds />;
+    case "seo":
+      return <SeoScreen id={id} />;
+    case "leads":
+      return id ? <PersonPage party="leads" id={id} /> : <Leads />;
+    case "customers":
+      return id ? <PersonPage party="customers" id={id} /> : <RecordList type="customers" />;
+    case "calendar":
+      return <Calendar />;
+    case "tasks":
+    case "visits":
+    case "deals":
+    case "commissions":
+    case "redirects":
+      return <RecordList type={section} openId={id} />;
+    case "reports":
+      return <Reports id={id} />;
+    case "users":
+      return <Users id={id} />;
+    case "roles":
+      return <Roles />;
+    case "audit":
+      return <AuditLog id={id} />;
+    case "security":
+      return <Security />;
+    case "integrations":
+      return <Integrations />;
+    case "backups":
+      return <Backups />;
+    case "health":
+      return <Health />;
+  }
+}
+
+function Media() {
+  const { library, reloadLibrary, can } = useAdmin();
+  if (!library)
+    return <State of={{ data: null, error: "", loading: true, reload: reloadLibrary }} />;
+  return <MediaLibrary library={library} reload={reloadLibrary} canAdd={can("media.create")} />;
 }
 
 function Centered({ children }: { children: React.ReactNode }) {
@@ -117,6 +187,96 @@ function Centered({ children }: { children: React.ReactNode }) {
     <main className="admin-root grid min-h-dvh place-items-center bg-muted px-4 py-10">
       <div className={cn(panel, "w-full max-w-md p-8 empty:hidden")}>{children}</div>
     </main>
+  );
+}
+
+function PasswordInput({
+  label,
+  value,
+  onChange,
+  auto,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  auto: string;
+}) {
+  return (
+    <label className={labelClass}>
+      {label}
+      <input
+        type="password"
+        autoComplete={auto}
+        required
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={cn(fieldClass, "mt-1.5 font-normal text-foreground")}
+      />
+    </label>
+  );
+}
+
+/** Opens from a one-time link: the person chooses their own password. */
+function Welcome({ token, onDone }: { token: string; onDone: () => Promise<void> }) {
+  const navigate = route.useNavigate();
+  const [who, setWho] = useState<{ name: string; email: string; kind: string } | null>(null);
+  const [password, setPassword] = useState("");
+  const [again, setAgain] = useState("");
+  const { busy, error, run, setError } = useAction();
+  useEffect(
+    () => void run(async () => setWho(await api("welcome", "POST", { token }))),
+    [run, token],
+  );
+  return (
+    <Centered>
+      <img src={logoUrl} alt={company.name} className="mx-auto h-12 w-auto" />
+      {who ? (
+        <form
+          className="mt-6 space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (password !== again) return setError("The two passwords are not the same.");
+            void run(async () => {
+              await api("welcome", "POST", { token, password });
+              await navigate({ search: {}, replace: true });
+              await onDone();
+            });
+          }}
+        >
+          <h1 className="text-center text-xl font-semibold text-primary">
+            {who.kind === "invite" ? `Welcome, ${who.name}` : "Choose a new password"}
+          </h1>
+          <p className="text-center text-sm text-muted-foreground">
+            You will sign in as {who.email}.
+          </p>
+          <PasswordInput
+            label="Password, at least 12 characters"
+            auto="new-password"
+            value={password}
+            onChange={setPassword}
+          />
+          <PasswordInput
+            label="Password again"
+            auto="new-password"
+            value={again}
+            onChange={setAgain}
+          />
+          {error && <Notice tone="error">{error}</Notice>}
+          <Btn kind="primary" type="submit" disabled={busy} className="w-full">
+            Save and sign in
+          </Btn>
+        </form>
+      ) : (
+        error && (
+          <div className="mt-6 space-y-4">
+            <Notice tone="error">{error}</Notice>
+            <Btn className="w-full" onClick={() => void navigate({ search: {}, replace: true })}>
+              Go to sign in
+            </Btn>
+          </div>
+        )
+      )}
+    </Centered>
   );
 }
 
@@ -150,23 +310,18 @@ function Login({ session, onDone }: { session: Session; onDone: () => Promise<vo
             className={cn(fieldClass, "mt-1.5 font-normal text-foreground")}
           />
         </label>
-        <label className={labelClass}>
-          Password
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className={cn(fieldClass, "mt-1.5 font-normal text-foreground")}
-          />
-        </label>
+        <PasswordInput
+          label="Password"
+          auto="current-password"
+          value={password}
+          onChange={setPassword}
+        />
         {error && <Notice tone="error">{error}</Notice>}
         <Btn kind="primary" type="submit" disabled={busy} className="w-full">
           {busy ? "Signing in…" : "Sign in"}
         </Btn>
       </form>
-      {sample && (
+      {sample ? (
         <div className="mt-6 space-y-3 rounded-md border border-border bg-muted p-4 text-sm">
           <p className="font-semibold">Sample login for testing on this computer</p>
           <p>
@@ -183,61 +338,11 @@ function Login({ session, onDone }: { session: Session; onDone: () => Promise<vo
             Fill in for me
           </Btn>
         </div>
+      ) : (
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          Forgot your password? Ask a Super Admin for a reset link.
+        </p>
       )}
     </Centered>
-  );
-}
-
-function History({ library, reload }: { library: Library; reload: () => Promise<void> }) {
-  const { busy, error, run } = useAction();
-  const [note, setNote] = useState("");
-  const restore = (id: string) =>
-    void run(async () => {
-      await api(`revisions/${id}`, "POST");
-      await reload();
-      setNote("Restored. The website now shows that version.");
-    });
-  return (
-    <div className="space-y-4">
-      <p className="text-sm">
-        Restoring a version changes the live website straight away and replaces any draft.
-      </p>
-      {error && <Notice tone="error">{error}</Notice>}
-      {note && <Notice>{note}</Notice>}
-      <ul className={cn(panel, "divide-y divide-border")}>
-        {library.revisions.map((r, i) => (
-          <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-            <div>
-              <p className="flex items-center gap-2 font-medium text-primary">
-                {formatWhen(r.at)}
-                {i === 0 && <Badge tone="green">On the website</Badge>}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {describeRevision(r)}. Published by {r.by}
-              </p>
-            </div>
-            {i > 0 && (
-              <Btn disabled={busy} onClick={() => restore(r.id)}>
-                Restore
-              </Btn>
-            )}
-          </li>
-        ))}
-        <li className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
-          <div>
-            <p className="font-medium text-primary">Original website photos</p>
-            <p className="mt-1 text-xs text-muted-foreground">The images built into the site</p>
-          </div>
-          <Btn
-            disabled={
-              busy || Object.keys(library.live).length + Object.keys(library.draft).length === 0
-            }
-            onClick={() => restore("built-in")}
-          >
-            Restore
-          </Btn>
-        </li>
-      </ul>
-    </div>
   );
 }

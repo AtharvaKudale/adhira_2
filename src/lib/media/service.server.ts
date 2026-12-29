@@ -1,9 +1,9 @@
-import { AdminError, adminMode } from "./config.server";
+import { AdminError } from "./config.server";
 import { cloudinaryUsage, publishToCloudinary, removeFromCloudinary } from "./cloudinary.server";
 import { fetchImage, importHosts, type ImportDeps } from "./import-url.server";
 import { processImage, sha256 } from "./pipeline.server";
-import { slotById } from "./slots";
-import { LocalStore, SupabaseStore, type Store } from "./store.server";
+import { slotFor } from "@/lib/cms/slots";
+import type { State, Store } from "./store.server";
 import {
   MAX_UPLOAD_BYTES,
   PROFILES,
@@ -19,28 +19,38 @@ import {
 
 const KEEP_REVISIONS = 20;
 
-let cache: { at: number; value: PublishedImages } | null = null;
-const CACHE_MS = 30_000;
+/** New content for some image places. `null` means the place goes back to its original photo. */
+export type SlotPatch = Record<string, { items: Placement[]; photos: PublishedPhoto[] } | null>;
 
-/** Never throws and never blocks the page for long: visitors fall back to the last or built-in photos. */
-export async function publishedImages(): Promise<PublishedImages> {
-  const mode = adminMode();
-  if (mode === "disabled") return {};
-  if (cache && Date.now() - cache.at < CACHE_MS) return cache.value;
-  try {
-    const value =
-      mode === "local"
-        ? (await new LocalStore().getState()).published
-        : await new SupabaseStore(null).published();
-    cache = { at: Date.now(), value };
-  } catch (error) {
-    console.error(
-      "Published images unavailable; showing the last known photos.",
-      error instanceof Error ? error.message : "",
-    );
-    cache = { at: Date.now(), value: cache?.value ?? {} };
+/** Puts prepared images live. Runs inside the same transaction as the text they belong to. */
+export function applyPatch(
+  now: State,
+  patch: SlotPatch,
+  by: string,
+  syncDraft = true,
+): Partial<State> {
+  const live = { ...now.live };
+  const draft = { ...now.draft };
+  const published = { ...now.published };
+  for (const [slot, value] of Object.entries(patch)) {
+    if (value) {
+      live[slot] = value.items;
+      published[slot] = value.photos;
+      if (syncDraft) draft[slot] = value.items;
+    } else {
+      delete live[slot];
+      delete published[slot];
+      if (syncDraft) delete draft[slot];
+    }
   }
-  return cache.value;
+  if (JSON.stringify(live) === JSON.stringify(now.live)) return { draft, published };
+  const revision = { id: crypto.randomUUID(), at: new Date().toISOString(), by, placements: live };
+  return {
+    draft,
+    live,
+    published,
+    revisions: [revision, ...now.revisions].slice(0, KEEP_REVISIONS),
+  };
 }
 
 export class MediaService {
@@ -267,7 +277,12 @@ export class MediaService {
   async remove(id: string, confirmName: string) {
     const asset = await this.must(id);
     const use = usageOf(id, await this.store.getState());
-    if (use.live.length || use.draft.length || use.revisions)
+    if (
+      use.live.length ||
+      use.draft.length ||
+      use.revisions ||
+      (await this.store.usedElsewhere(id))
+    )
       throw new AdminError(
         "This image can't be deleted: the website, a draft or a saved version still uses it.",
         409,
@@ -329,7 +344,7 @@ export class MediaService {
 
   /** Puts images in a website section as a draft. `null` goes back to the built-in photo. */
   async place(slotId: string, items: Placement[] | null) {
-    const slot = slotById.get(slotId);
+    const slot = slotFor(slotId);
     if (!slot) throw new AdminError("That website section does not exist.", 404);
     if (items && !slot.many && items.length !== 1)
       throw new AdminError("This section holds exactly one image.");
@@ -354,11 +369,12 @@ export class MediaService {
       if (new Set(placed.map((p) => p.mediaId)).size !== placed.length)
         throw new AdminError("The same image is in the list twice.");
     }
-    const { draft } = await this.store.getState();
-    const next = { ...draft };
-    if (placed) next[slotId] = placed;
-    else delete next[slotId];
-    await this.store.saveState({ draft: next });
+    await this.store.updateState(({ draft }) => {
+      const next = { ...draft };
+      if (placed) next[slotId] = placed;
+      else delete next[slotId];
+      return { draft: next };
+    });
   }
 
   /** Swaps one image for another everywhere it is used, as a draft. */
@@ -375,36 +391,44 @@ export class MediaService {
   }
 
   /**
-   * Makes the draft live. Every file is stored publicly before the site switches over, so a
-   * failure part-way leaves the current images showing.
+   * Stores every file publicly and works out what the page needs. Nothing changes for visitors
+   * until the result is applied, so a failure part-way leaves the current images showing.
    */
-  async publish(target?: Placements) {
+  async prepare(slots: string[], from?: Placements): Promise<SlotPatch> {
     const state = await this.store.getState();
-    const draft = target ?? state.draft;
-    const published: PublishedImages = {};
+    const source = from ?? state.draft;
+    const patch: SlotPatch = {};
     const done = new Map<string, MediaAsset>();
-    for (const [slot, items] of Object.entries(draft)) {
-      published[slot] = [];
+    for (const slot of slots) {
+      const items = source[slot];
+      if (!items) {
+        patch[slot] = null;
+        continue;
+      }
+      const photos: PublishedPhoto[] = [];
       for (const item of items) {
         const asset =
           done.get(item.mediaId) ?? (await this.makePublic(await this.must(item.mediaId)));
         done.set(item.mediaId, asset);
-        published[slot].push(toPhoto(asset, item));
+        photos.push(toPhoto(asset, item));
       }
+      patch[slot] = { items, photos };
     }
-    const revision = {
-      id: crypto.randomUUID(),
-      at: new Date().toISOString(),
-      by: this.actor,
-      placements: draft,
-    };
-    await this.store.saveState({
-      draft,
-      live: draft,
-      published,
-      revisions: [revision, ...state.revisions].slice(0, KEEP_REVISIONS),
-    });
-    cache = null;
+    return patch;
+  }
+
+  /** Publishes image drafts: all of them, or only the places named. */
+  async publish(only?: string[], from?: Placements) {
+    const state = await this.store.getState();
+    const source = from ?? state.draft;
+    const changed = [...new Set([...Object.keys(source), ...Object.keys(state.live)])].filter(
+      (slot) =>
+        (!only || only.includes(slot)) &&
+        (from !== undefined || JSON.stringify(source[slot]) !== JSON.stringify(state.live[slot])),
+    );
+    const patch = await this.prepare(changed, source);
+    await this.store.updateState((now) => applyPatch(now, patch, this.actor));
+    return changed;
   }
 
   private async makePublic(asset: MediaAsset) {
@@ -428,8 +452,8 @@ export class MediaService {
     return this.save(asset, { publicUrls: urls, cloudinary: cloud?.info ?? null });
   }
 
-  async restoreRevision(id: string) {
-    if (id === "built-in") return this.publish({});
+  async restoreRevision(id: string): Promise<string[]> {
+    if (id === "built-in") return this.publish(undefined, {});
     const revision = (await this.store.getState()).revisions.find((r) => r.id === id);
     if (!revision) throw new AdminError("That saved version no longer exists.", 404);
     // Images archived since then are needed again.
@@ -437,7 +461,7 @@ export class MediaService {
       Object.values(revision.placements).flatMap((items) => items.map((i) => i.mediaId)),
     );
     for (const mediaId of ids) await this.setArchived(mediaId, false);
-    await this.publish(revision.placements);
+    return this.publish(undefined, revision.placements);
   }
 }
 

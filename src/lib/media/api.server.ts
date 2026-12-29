@@ -1,16 +1,14 @@
 import { z } from "zod";
-import { clearCookies, currentStaff, login, rateLimit, sampleLogin } from "./auth.server";
+import { limit, type Actor } from "@/lib/cms/auth.server";
+import { audit } from "@/lib/cms/auth.server";
+import type { Db } from "@/lib/cms/db.server";
+import { body, HEADERS, json, text } from "@/lib/cms/http.server";
+import { DbStore } from "@/lib/cms/media-store.server";
+import { slotFor } from "@/lib/cms/slots";
 import { AdminError, adminMode } from "./config.server";
 import { MediaService } from "./service.server";
-import { PROFILE_IDS, type Session } from "./types";
+import { PROFILE_IDS } from "./types";
 
-const HEADERS = {
-  "cache-control": "private, no-store",
-  "x-content-type-options": "nosniff",
-  "x-robots-tag": "noindex",
-};
-
-const text = (max: number) => z.string().trim().max(max);
 const profile = z.enum(PROFILE_IDS as [(typeof PROFILE_IDS)[number], ...typeof PROFILE_IDS]);
 const describe = z.object({ alt: text(300), caption: text(300) });
 const placement = z.object({
@@ -20,84 +18,42 @@ const placement = z.object({
   sitePhoto: z.boolean(),
 });
 
-function json(value: unknown, status = 200, cookies: string[] = []) {
-  const headers = new Headers({ ...HEADERS, "content-type": "application/json" });
-  for (const c of cookies) headers.append("set-cookie", c);
-  return new Response(JSON.stringify(value), { status, headers });
+/** Who may change the image in a place: media staff, or whoever edits that part of the site. */
+function slotPermission(slot: string, action: "edit" | "publish"): string[] {
+  const area = slot.split(".")[0];
+  const owner =
+    area === "project"
+      ? "properties"
+      : area === "hero"
+        ? "hero"
+        : area === "logo" || area === "favicon"
+          ? "header"
+          : area === "seo"
+            ? "seo"
+            : "sections";
+  return [`media.${action}`, `${owner}.${action}`];
 }
 
-async function body<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) throw new AdminError("Some of the details are missing or not valid.");
-  return parsed.data;
-}
+/** Image routes. Returns null when the address is not one of them. */
+export async function mediaRoute(
+  request: Request,
+  on: Db,
+  actor: Actor,
+  [area = "", id = "", action = ""]: string[],
+): Promise<Response | null> {
+  const store = new DbStore(on);
+  const media = new MediaService(store, actor.email);
+  const ok = (value: unknown = { ok: true }) => json(value);
+  const log = (what: string, record: string, summary: string) =>
+    audit(on, actor, what, "media", record, summary);
+  const nameOf = async (asset: string) => (await store.getAsset(asset))?.fileName ?? "an image";
 
-/** Browsers send Origin with every write, so a request from another site is refused. */
-function checkOrigin(request: Request) {
-  if (request.method === "GET") return;
-  const origin = request.headers.get("origin");
-  const host =
-    request.headers.get("x-forwarded-host") ??
-    request.headers.get("host") ??
-    new URL(request.url).host;
-  if (!origin || new URL(origin).host !== host) throw new AdminError("Request refused.", 403);
-}
-
-const isLocalhost = (request: Request) =>
-  /^(localhost|127\.0\.0\.1|\[::1\])$/.test(new URL(request.url).hostname);
-
-export async function handleAdmin(request: Request): Promise<Response> {
-  try {
-    checkOrigin(request);
-    return await route(request);
-  } catch (error) {
-    if (error instanceof AdminError) return json({ error: error.message }, error.status);
-    console.error(error);
-    return json({ error: "Something went wrong. Nothing was changed." }, 500);
-  }
-}
-
-async function route(request: Request): Promise<Response> {
-  const [area = "", id = "", action = ""] = new URL(request.url).pathname
-    .replace(/^\/api\/admin\/?/, "")
-    .split("/");
-  const at = `${request.method} ${area}`;
-  const mode = adminMode();
-
-  if (at === "GET session") {
-    const staff = await currentStaff(request);
-    const session: Session = {
-      mode,
-      email: staff?.email ?? null,
-      sample: isLocalhost(request) ? sampleLogin() : null,
-    };
-    return json(session, 200, staff?.cookies);
-  }
-  if (mode === "disabled") throw new AdminError("The admin panel is not switched on here.", 503);
-  if (at === "POST login") {
-    rateLimit(
-      `login:${request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local"}`,
-      10,
-      15 * 60_000,
-    );
-    const { email, password } = await body(
-      request,
-      z.object({ email: text(200), password: z.string().max(200) }),
-    );
-    const staff = await login(request, email, password);
-    return json({ email: staff.email }, 200, staff.cookies);
-  }
-  if (at === "POST logout") return json({ ok: true }, 200, clearCookies(request));
-
-  const staff = await currentStaff(request);
-  if (!staff) throw new AdminError("Sign in to continue.", 401);
-  const media = new MediaService(staff.store, staff.email);
-  const ok = (value: unknown = { ok: true }) => json(value, 200, staff.cookies);
-
-  switch (at) {
+  switch (`${request.method} ${area}`) {
     case "GET library":
+      actor.need("media.view");
       return ok(await media.library());
     case "GET file": {
+      actor.need("media.view", "sections.view", "properties.view", "hero.view");
       const file = await media.file(id, action);
       if (!file) throw new AdminError("That file does not exist.", 404);
       const download = new URL(request.url).searchParams.has("download");
@@ -111,54 +67,94 @@ async function route(request: Request): Promise<Response> {
       });
     }
     case "POST uploads": {
-      if (action === "process") {
-        return ok(await media.process(id));
-      }
-      rateLimit(`upload:${staff.email}`, 120, 10 * 60_000);
+      actor.need("media.create");
+      if (action === "process") return ok(await media.process(id));
+      await limit(on, `upload:${actor.id}`, 120, 10);
       const b = await body(
         request,
         describe.extend({ fileName: text(255).min(1), size: z.number().int().positive(), profile }),
       );
-      return ok(
-        await media.startUpload(b.fileName, b.size, b.profile, { alt: b.alt, caption: b.caption }),
-      );
+      const started = await media.startUpload(b.fileName, b.size, b.profile, {
+        alt: b.alt,
+        caption: b.caption,
+      });
+      await log("uploaded", started.asset.id, `Uploaded ${started.asset.fileName}`);
+      return ok(started);
     }
     case "PUT uploads":
+      actor.need("media.create");
       await media.receive(id, request);
       return ok();
     case "POST import": {
-      rateLimit(`import:${staff.email}`, 30, 10 * 60_000);
+      actor.need("media.create");
+      await limit(on, `import:${actor.id}`, 30, 10);
       const b = await body(request, z.object({ url: text(2000).min(1), profile }));
-      return ok(await media.importUrl(b.url, b.profile));
+      const result = await media.importUrl(b.url, b.profile);
+      await log("imported", result.asset.id, `Imported ${result.asset.fileName}`);
+      return ok(result);
     }
     case "PATCH assets":
+      actor.need("media.edit");
       return ok(await media.describe(id, await body(request, describe)));
     case "POST assets": {
       if (action === "replace") {
+        actor.need("media.edit");
         const { newId } = await body(request, z.object({ newId: z.uuid() }));
-        return ok({ slots: await media.replace(id, newId) });
+        const slots = await media.replace(id, newId);
+        await log(
+          "replaced",
+          id,
+          `Replaced ${await nameOf(id)} with ${await nameOf(newId)} as a draft`,
+        );
+        return ok({ slots });
       }
-      if (action === "archive" || action === "restore")
-        return ok(await media.setArchived(id, action === "archive"));
-      break;
+      if (action === "archive" || action === "restore") {
+        actor.need("media.archive");
+        const asset = await media.setArchived(id, action === "archive");
+        await log(`${action}d`, id, `${asset.fileName} was ${action}d`);
+        return ok(asset);
+      }
+      return null;
     }
-    case "DELETE assets":
+    case "DELETE assets": {
+      actor.need("media.delete");
+      const name = await nameOf(id);
       await media.remove(id, (await body(request, z.object({ confirm: z.string() }))).confirm);
+      await log("deleted forever", id, `Deleted ${name}`);
       return ok();
-    case "PUT slots":
-      await media.place(
-        id,
-        (await body(request, z.object({ items: z.array(placement).max(40).nullable() }))).items,
+    }
+    case "PUT slots": {
+      actor.need(...slotPermission(id, "edit"));
+      const { items } = await body(
+        request,
+        z.object({ items: z.array(placement).max(40).nullable() }),
       );
+      await media.place(id, items);
+      await log("draft saved", id, `Changed the image draft for ${slotFor(id)?.section ?? id}`);
       return ok();
-    case "POST publish":
-      await media.publish();
-      return ok();
+    }
+    case "POST publish": {
+      const { slots } = await body(
+        request,
+        z.object({ slots: z.array(z.string().max(120)).max(300).optional() }),
+      );
+      if (slots) for (const s of slots) actor.need(...slotPermission(s, "publish"));
+      else actor.need("media.publish");
+      const changed = await media.publish(slots);
+      await log(
+        "published",
+        "",
+        `Published ${changed.length} image ${changed.length === 1 ? "change" : "changes"}`,
+      );
+      return ok({ changed });
+    }
     case "POST revisions":
+      actor.need("media.publish");
       await media.restoreRevision(id);
+      await log("version restored", id, "Restored an earlier set of images");
       return ok();
   }
-  throw new AdminError("Not found.", 404);
+  return null;
 }
 
 /** Serves published images in local mode. Hosted sites use the storage provider's own addresses. */

@@ -16,16 +16,15 @@ export function env(name: string): string | undefined {
 }
 
 /**
- * local: files on this computer and the sample login, for trying the panel. Refuses to run on a host.
- * supabase: staff accounts, database and storage from Supabase.
- * disabled: no admin panel; the public site shows its built-in photos.
+ * local: a database and files on this computer, for trying the panel. Refuses to run on a host.
+ * database: Postgres at DATABASE_URL, with files in Supabase Storage.
+ * disabled: no admin panel; the public site shows the content it launched with.
  */
-export function adminMode(): "local" | "supabase" | "disabled" {
+export function adminMode(): "local" | "database" | "disabled" {
   const mode = env("ADMIN_MODE");
   const hosted = Boolean(env("VERCEL") || env("CF_PAGES") || env("AWS_LAMBDA_FUNCTION_NAME"));
   if (mode === "local" && !hosted) return "local";
-  if (mode === "supabase" && env("SUPABASE_URL") && env("SUPABASE_PUBLISHABLE_KEY"))
-    return "supabase";
+  if (mode === "database" && env("DATABASE_URL")) return "database";
   return "disabled";
 }
 

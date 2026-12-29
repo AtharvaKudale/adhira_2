@@ -1,4 +1,12 @@
 import "@testing-library/jest-dom/vitest";
+import { vi } from "vitest";
+
+// Database tests against a real Postgres server still keep their files in a temporary folder.
+if (process.env["TEST_DATABASE_URL"])
+  vi.doMock("@/lib/media/store.server", async (original) => {
+    const real = await original<typeof import("@/lib/media/store.server")>();
+    return { ...real, fileStore: () => new real.LocalStore() };
+  });
 
 // Server tests run without a browser environment.
 if (typeof window !== "undefined") {

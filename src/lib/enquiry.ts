@@ -1,3 +1,4 @@
+/** The number the site launched with. The live one is set under Business information. */
 export const WHATSAPP_NUMBER = "919265904773";
 
 export type Enquiry = {
@@ -17,19 +18,27 @@ export function normalisePhone(raw: string): string | null {
   return /^[6-9]\d{9}$/.test(digits) ? digits : null;
 }
 
-export function validateEnquiry(e: Enquiry, today: string): EnquiryErrors {
+const MESSAGES = {
+  name: "Please enter your full name.",
+  phone: "Please enter a valid 10-digit mobile number.",
+  date: "Please choose today or a later date.",
+};
+export function validateEnquiry(e: Enquiry, today: string, messages = MESSAGES): EnquiryErrors {
   const errors: EnquiryErrors = {};
   const name = e.name.trim();
-  if (name.length < 2) errors.name = "Please enter your full name.";
+  if (name.length < 2) errors.name = messages.name;
   else if (name.length > 80) errors.name = "Please keep the name under 80 characters.";
-  if (!normalisePhone(e.phone)) errors.phone = "Please enter a valid 10-digit mobile number.";
-  if (e.date && e.date < today) errors.date = "Please choose today or a later date.";
+  if (!normalisePhone(e.phone)) errors.phone = messages.phone;
+  if (e.date && e.date < today) errors.date = messages.date;
   return errors;
 }
 
-export function buildEnquiryMessage(e: Enquiry): string {
+export function buildEnquiryMessage(
+  e: Enquiry,
+  opening = "Hello Adhira Realtors, I would like to book a site visit.",
+): string {
   const lines = [
-    "Hello Adhira Realtors, I would like to book a site visit.",
+    opening,
     `Name: ${e.name.trim()}`,
     `Phone: +91 ${normalisePhone(e.phone) ?? e.phone.trim()}`,
     `Project: ${e.project || "Not decided yet"}`,
@@ -38,6 +47,6 @@ export function buildEnquiryMessage(e: Enquiry): string {
   return lines.join("\n");
 }
 
-export function whatsAppUrl(message: string): string {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+export function whatsAppUrl(message: string, digits = WHATSAPP_NUMBER): string {
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }

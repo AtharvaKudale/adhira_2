@@ -1,13 +1,11 @@
 import { useState, type KeyboardEvent, type TouchEvent } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { siteCopy } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { useSiteImages } from "@/lib/media/site-images";
-import { galleryPhotos } from "@/lib/media/slots";
+import { on, useSite } from "@/lib/cms/site";
 import { Eyebrow, Picture } from "./ui";
 
-/** Grid cell for each of `galleryPhotos`, in order. */
+/** Grid cells of the first six photos. More photos repeat the pattern. */
 const spans = [
   "col-span-2 row-span-2 md:col-span-7",
   "md:col-span-5",
@@ -18,8 +16,11 @@ const spans = [
 ];
 
 export function Gallery() {
-  const images = useSiteImages();
-  const items = galleryPhotos.map((p, i) => ({ photo: images.one(`gallery.${i}`, p), span: spans[i] }));
+  const site = useSite();
+  const copy = site.docs.gallery;
+  const items = on(copy.photos)
+    .flatMap((p) => site.photo(`gallery.${p.id}`) ?? [])
+    .map((photo, i) => ({ photo, span: spans[i % spans.length] }));
   const [index, setIndex] = useState<number | null>(null);
   const [touchX, setTouchX] = useState<number | null>(null);
   const current = index === null ? undefined : items[index]?.photo;
@@ -35,16 +36,17 @@ export function Gallery() {
     setTouchX(null);
   };
 
+  if (items.length === 0) return null;
   return (
     <section id="gallery" className="bg-secondary py-24 lg:py-36">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Eyebrow>Gallery</Eyebrow>
-            <h2 className="mt-6 text-5xl text-primary sm:text-6xl">Open skies, green ground.</h2>
+            <Eyebrow>{copy.eyebrow}</Eyebrow>
+            <h2 className="mt-6 text-5xl text-primary sm:text-6xl">{copy.heading}</h2>
           </div>
           <p className="max-w-sm text-sm text-muted-foreground">
-            {siteCopy.galleryNote}
+            {copy.note}
           </p>
         </div>
 

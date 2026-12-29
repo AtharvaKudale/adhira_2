@@ -1,14 +1,16 @@
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { company, navLinks } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { useSiteImages } from "@/lib/media/site-images";
-import { logoPhoto as builtInLogo } from "@/lib/media/slots";
+import { on, useSite } from "@/lib/cms/site";
+import { logoPhoto } from "@/lib/media/slots";
 import { ctaStyles } from "./ui";
 
 export function Header() {
-  const logo = useSiteImages().one("logo", builtInLogo);
+  const { company, docs, photo } = useSite();
+  const copy = docs.header;
+  const navLinks = on(copy.links);
+  const logo = photo("logo") ?? logoPhoto;
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -27,13 +29,13 @@ export function Header() {
       )}
     >
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
-        Skip to content
+        {copy.skipLabel}
       </a>
       <div className="mx-auto flex h-18 max-w-[1500px] items-center justify-between gap-6 px-5 sm:px-8 lg:h-20 lg:px-12">
-        <a href="#home" aria-label="Adhira Realtors, home" className="shrink-0">
+        <a href="#home" aria-label={`${company.name}, home`} className="shrink-0">
           <img
             src={logo.src}
-            alt="Adhira Realtors Private Limited"
+            alt={copy.logoAlt}
             width={885}
             height={243}
             className={cn(
@@ -46,7 +48,7 @@ export function Header() {
         <nav aria-label="Main" className="hidden lg:block">
           <ul className="flex items-center gap-9">
             {navLinks.map((l) => (
-              <li key={l.href}>
+              <li key={l.id}>
                 <a href={l.href} className="relative py-2 text-[0.8rem] font-medium tracking-wide after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-crimson after:transition-transform after:duration-300 hover:after:scale-x-100">
                   {l.label}
                 </a>
@@ -57,13 +59,13 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <a
-            href="#visit"
+            href={copy.ctaHref}
             className={cn(
               "hidden min-h-11 items-center px-5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:inline-flex",
               solid ? "bg-primary text-primary-foreground hover:bg-navy-deep" : "border border-paper/50 hover:bg-paper hover:text-navy-deep",
             )}
           >
-            Book a Site Visit
+            {copy.ctaLabel}
           </a>
 
           <Dialog open={open} onOpenChange={setOpen}>
@@ -76,7 +78,7 @@ export function Header() {
               <nav aria-label="Mobile">
                 <ul className="space-y-1">
                   {navLinks.map((l, i) => (
-                    <li key={l.href} className="border-b border-paper/15">
+                    <li key={l.id} className="border-b border-paper/15">
                       <a href={l.href} onClick={() => setOpen(false)} className="flex items-baseline gap-5 py-4 font-display text-4xl">
                         <span className="font-sans text-xs text-crimson-soft">0{i + 1}</span>
                         {l.label}
@@ -86,11 +88,11 @@ export function Header() {
                 </ul>
               </nav>
               <div className="space-y-5">
-                <a href="#visit" onClick={() => setOpen(false)} className={cn(ctaStyles.crimson, "w-full")}>
-                  Book a Site Visit
+                <a href={copy.ctaHref} onClick={() => setOpen(false)} className={cn(ctaStyles.crimson, "w-full")}>
+                  {copy.ctaLabel}
                 </a>
                 <p className="text-sm text-paper/70">
-                  <a href={company.phoneHref} className="block py-1">{company.phoneDisplay}</a>
+                  <a href={company.phoneHref} className="block py-1">{company.phone}</a>
                   <a href={`mailto:${company.email}`} className="block py-1">{company.email}</a>
                 </p>
               </div>

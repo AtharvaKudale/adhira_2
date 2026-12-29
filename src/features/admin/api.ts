@@ -1,5 +1,14 @@
 import { PROFILES, type MediaAsset, type Placement, type ProfileId } from "@/lib/media/types";
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
   const res = await fetch(`/api/admin/${path}`, {
     method,
@@ -10,7 +19,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   const data = (await res
     .json()
     .catch(() => ({ error: "The server did not answer properly." }))) as T & { error?: string };
-  if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
+  if (!res.ok) throw new ApiError(data.error ?? "Something went wrong.", res.status);
   return data;
 }
 
@@ -18,7 +27,7 @@ export type Result = { asset: MediaAsset; duplicate: boolean };
 export type Step = "Uploading" | "Converting";
 
 /** Sends the original file with progress; fetch can't report upload progress. */
-function send(
+export function sendFile(
   url: string,
   headers: Record<string, string>,
   file: Blob,
@@ -58,7 +67,7 @@ export async function uploadImage(
     target: { url: string; headers: Record<string, string> };
   }>("uploads", "POST", { fileName, size: file.size, profile, ...text });
   onStep("Uploading", 0);
-  await send(target.url, target.headers, file, (p) => onStep("Uploading", p));
+  await sendFile(target.url, target.headers, file, (p) => onStep("Uploading", p));
   onStep("Converting", 100);
   return api<Result>(`uploads/${asset.id}/process`, "POST");
 }
