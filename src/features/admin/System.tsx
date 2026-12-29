@@ -685,7 +685,7 @@ function RoleDrawer({
         {edit && (
           <Btn
             kind="primary"
-            disabled={busy || name.trim().length < 2}
+            disabled={busy}
             onClick={() =>
               void run(() =>
                 api(role ? `roles/${role.id}` : "roles", role ? "PUT" : "POST", {

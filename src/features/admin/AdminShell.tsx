@@ -1,9 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ExternalLink, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { sectionOf, SECTIONS, type SectionId } from "./sections";
+import { GROUP_ICONS, sectionOf, SECTIONS, type SectionId } from "./sections";
 import { useReturnFocus } from "./ui";
 
 type Props = {
@@ -51,7 +58,7 @@ export function AdminShell({ children, ...side }: Props) {
             )}
           </button>
         </div>
-        <SideNav {...side} collapsed={collapsed} />
+        <SideNav {...side} collapsed={collapsed} onExpand={() => setCollapsed(false)} />
       </aside>
 
       <Sheet open={open} onOpenChange={setOpen}>
@@ -130,57 +137,116 @@ function SideNav({
   testMode,
   onSignOut,
   collapsed = false,
+  onExpand,
   onNavigate,
-}: Omit<Props, "children"> & { collapsed?: boolean; onNavigate?: () => void }) {
+}: Omit<Props, "children"> & {
+  collapsed?: boolean;
+  onExpand?: () => void;
+  onNavigate?: () => void;
+}) {
   const row = cn(
     "flex min-h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium hover:bg-sidebar-accent hover:text-white focus-visible:outline-2 focus-visible:outline-white",
     collapsed && "justify-center px-0",
   );
+  const listId = useId();
   const visible = SECTIONS.filter((s) => allowed(s.id));
   const groups = [...new Set(visible.map((s) => s.group))];
+  const here = sectionOf(section).group;
+  // One group at a time, starting with the one that holds the screen in view.
+  const [open, setOpen] = useState<string | null>(here);
+  useEffect(() => setOpen(here), [here, section]);
   const nav = useRef<HTMLElement>(null);
   useEffect(() => {
     nav.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: "nearest" });
   }, [section]);
+  const badge = (
+    <span className="rounded-full bg-crimson px-1.5 text-xs font-semibold text-white">
+      {unread}
+    </span>
+  );
   return (
     <>
-      <nav ref={nav} aria-label="Admin sections" className="flex-1 space-y-1 overflow-y-auto p-3">
-        {groups.map((group) => (
-          <div key={group} role="group" aria-label={group} className="pb-3">
-            {!collapsed && (
-              <p className="px-3 pt-2 pb-1.5 text-xs font-semibold text-sidebar-foreground/70">
-                {group}
-              </p>
-            )}
-            {visible
-              .filter((s) => s.group === group)
-              .map(({ id, label, icon: Icon }) => (
-                <Link
-                  key={id}
-                  to="/admin"
-                  search={{ section: id }}
-                  onClick={onNavigate}
-                  aria-current={section === id ? "page" : undefined}
-                  aria-label={
-                    id === "notifications" && unread ? `${label}, ${unread} unread` : label
-                  }
-                  title={collapsed ? label : undefined}
-                  className={cn(
-                    row,
-                    section === id && "bg-sidebar-accent font-semibold text-white",
-                  )}
+      <nav
+        ref={nav}
+        aria-label="Admin sections"
+        className="flex-1 space-y-1 overflow-y-auto p-3 [scrollbar-color:rgb(255_255_255/25%)_transparent] [scrollbar-width:thin]"
+      >
+        {groups.map((group) => {
+          const Icon = GROUP_ICONS[group];
+          const shown = !collapsed && open === group;
+          const news = !shown && unread > 0 && group === sectionOf("notifications").group;
+          const panelId = `${listId}-${group.replace(/\W+/g, "-")}`;
+          return (
+            <div key={group}>
+              <button
+                type="button"
+                aria-expanded={shown}
+                aria-controls={shown ? panelId : undefined}
+                aria-label={news ? `${group}, ${unread} unread` : group}
+                title={collapsed ? group : undefined}
+                onClick={() => {
+                  if (collapsed) onExpand?.();
+                  setOpen(shown ? null : group);
+                }}
+                className={cn(
+                  row,
+                  "relative min-h-11 cursor-pointer text-left font-semibold",
+                  group === here && "text-white",
+                  group === here && !shown && "bg-sidebar-accent",
+                )}
+              >
+                <Icon className="size-4.5 shrink-0" aria-hidden />
+                {!collapsed && <span className="min-w-0 flex-1 truncate">{group}</span>}
+                {news &&
+                  (collapsed ? (
+                    <span className="absolute top-2 right-2 size-2 rounded-full bg-crimson" />
+                  ) : (
+                    badge
+                  ))}
+                {!collapsed && (
+                  <ChevronDown
+                    className={cn(
+                      "size-4 shrink-0 motion-safe:transition-transform",
+                      shown && "rotate-180",
+                    )}
+                    aria-hidden
+                  />
+                )}
+              </button>
+              {shown && (
+                <ul
+                  id={panelId}
+                  aria-label={group}
+                  className="mt-1 mb-2 ml-5 space-y-0.5 border-l border-sidebar-border pl-2"
                 >
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
-                  {id === "notifications" && unread > 0 && (
-                    <span className="rounded-full bg-crimson px-1.5 text-xs font-semibold text-white">
-                      {unread}
-                    </span>
-                  )}
-                </Link>
-              ))}
-          </div>
-        ))}
+                  {visible
+                    .filter((s) => s.group === group)
+                    .map(({ id, label }) => (
+                      <li key={id}>
+                        <Link
+                          to="/admin"
+                          search={{ section: id }}
+                          onClick={onNavigate}
+                          aria-current={section === id ? "page" : undefined}
+                          aria-label={
+                            id === "notifications" && unread ? `${label}, ${unread} unread` : label
+                          }
+                          className={cn(
+                            row,
+                            "font-normal",
+                            section === id && "bg-sidebar-accent font-semibold text-white",
+                          )}
+                        >
+                          <span className="min-w-0 flex-1 truncate">{label}</span>
+                          {id === "notifications" && unread > 0 && badge}
+                        </Link>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </nav>
       <div className="space-y-2 border-t border-sidebar-border p-3">
         {!collapsed && (

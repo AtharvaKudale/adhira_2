@@ -64,7 +64,7 @@ export const PROPERTY_FIELDS: Field[] = [
     t("slug", "Web address name", {
       ...req,
       max: 80,
-      help: "Lowercase letters, numbers and dashes. Used in the link to this property.",
+      help: "Used in the link to this property. Capitals and spaces are tidied when you save.",
     }),
     t("reference", "Reference number", { ...team, max: 40 }),
     ref("category", "Domain", "category", { ...req, help: "Decides which domain card lists it." }),

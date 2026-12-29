@@ -209,7 +209,13 @@ function base(f: Field): z.ZodType {
         .refine((v) => v === "" || !Number.isNaN(Date.parse(v)), `${f.label}: is not a valid time.`)
         .nullable();
     case "table":
-      return z.array(z.array(z.string().max(500)).max(8)).max(40);
+      return z
+        .array(
+          z
+            .array(z.string().max(500, `${f.label}: a cell has more than 500 characters.`))
+            .max(8, `${f.label}: use up to 8 columns.`),
+        )
+        .max(40, `${f.label}: use up to 40 rows.`);
     case "image":
       return z.undefined();
   }

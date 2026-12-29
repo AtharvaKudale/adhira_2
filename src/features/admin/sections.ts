@@ -43,8 +43,8 @@ type Section = {
   /** Any one of these opens the screen. Empty means everyone who is signed in. */
   needs: readonly string[];
 };
-const s = (
-  group: string,
+const s = <G extends string>(
+  group: G,
   id: string,
   label: string,
   hint: string,
@@ -250,9 +250,19 @@ export const SECTIONS = [
   ),
 ] as const satisfies readonly Section[];
 
+type Group = (typeof SECTIONS)[number]["group"];
+export const GROUP_ICONS: Record<Group, LucideIcon> = {
+  Overview: LayoutDashboard,
+  Properties: Building2,
+  Website: PanelsTopLeft,
+  "Customers and sales": Handshake,
+  Administration: ShieldCheck,
+};
+
 export type SectionId = (typeof SECTIONS)[number]["id"];
 export const isSection = (v: unknown): v is SectionId => SECTIONS.some((x) => x.id === v);
-export const sectionOf = (id: SectionId): Section => SECTIONS.find((x) => x.id === id)!;
+export const sectionOf = (id: SectionId): Section & { group: Group } =>
+  SECTIONS.find((x) => x.id === id)!;
 
 /** Turns "leads:<id>" or "content:hero", as stored with notifications and drafts, into a screen. */
 export function linkTarget(link: string): { section: SectionId; id?: string } | null {

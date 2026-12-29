@@ -109,8 +109,12 @@ export function parse(kind: Kind, id: string, input: unknown, unfinished = false
   const data = result.data as Values;
   const problem = kind === "documents" ? documentProblem(id as DocKey, data as never) : null;
   if (problem) throw new AdminError(problem);
-  if (kind === "properties" && !validSlug(data["slug"] as string))
-    throw new AdminError("Web address name: use lowercase letters, numbers and dashes only.");
+  if (kind === "properties") {
+    // "Green Valley Phase 2" becomes "green-valley-phase-2" instead of being refused.
+    data["slug"] = slugify(data["slug"] as string);
+    if (!validSlug(data["slug"] as string))
+      throw new AdminError("Web address name: use at least one English letter or number.");
+  }
   return data;
 }
 
