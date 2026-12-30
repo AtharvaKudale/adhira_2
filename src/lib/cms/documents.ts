@@ -142,7 +142,7 @@ export const DEFAULTS = {
     priceLabel: "Price",
     bookLabel: "Book a Site Visit",
     directionsLabel: "Get Directions",
-    fullSizeNote: "opens full size",
+    fullSizeNote: "opens at full size",
   },
   domains: {
     eyebrow: "Our Domains",
@@ -168,10 +168,11 @@ export const DEFAULTS = {
   },
   reviews: {
     eyebrow: "In their words",
+    heading: "What our clients say.",
     items: entries<{ name: string; quote: string }>(reviews),
   },
   blogs: {
-    eyebrow: "Blogs & Buyer Guides",
+    eyebrow: "Blogs & Buyer’s Guides",
     heading: siteCopy.guidesHeading as string,
     buttonLabel: "Read Guide",
     comparisonLabel: "Quick Comparison",
@@ -183,7 +184,7 @@ export const DEFAULTS = {
     eyebrow: "Locations",
     heading: siteCopy.locationsHeading as string,
     officeName: "Our office",
-    officePlace: "Shivaji Nagar, Pune",
+    officePlace: "Shivajinagar, Pune",
     directionsLabel: "Get directions to {place}",
   },
   faq: {
@@ -205,9 +206,9 @@ export const DEFAULTS = {
     dateLabel: "Preferred visit date",
     buttonLabel: "Book a Site Visit",
     noteBefore:
-      "This opens WhatsApp with your details filled in. Your request reaches us once you press send there.",
+      "This opens a WhatsApp message with your details filled in. Tap Send in WhatsApp to send us the message.",
     noteAfter:
-      "WhatsApp has opened with your details filled in. Press send there to reach our team.",
+      "Your WhatsApp message is ready. Tap Send in WhatsApp to contact our team.",
     nameError: "Please enter your full name.",
     phoneError: "Please enter a valid 10-digit mobile number.",
     dateError: "Please choose today or a later date.",
@@ -229,7 +230,7 @@ export const DEFAULTS = {
       "When you press “Book a Site Visit”, your name, phone number, chosen project and preferred date are saved by {company} so that our team can respond. The same details are placed into a WhatsApp message on your own device, which is sent only when you press send in WhatsApp.",
       "The details you give us through this website, WhatsApp, phone or email are used only to respond to your enquiry and arrange your site visit.",
       "The map on this page is provided by Google Maps, and fonts are loaded from Google Fonts; both services may receive your IP address when the page loads.",
-      "For any question about your information, write to {email}.",
+      "If you have questions about your information, email {email}.",
     ],
   },
   layout: {
@@ -689,13 +690,14 @@ export const DOCS: Record<DocKey, DocDef> = {
     anchor: "reviews",
     fields: [
       eyebrow,
+      t("heading", "Heading", { ...req, max: 80 }),
       {
         key: "items",
         label: "Reviews",
         kind: "items",
         title: "name",
         max: 13,
-        help: "The first one is shown large. Only add words a customer really gave you.",
+        help: "Reviews appear in this order. Only add words a customer really gave you.",
         fields: [
           t("name", "Customer", { ...req, max: 100 }),
           { key: "quote", label: "Review", kind: "area", max: 1200, ...req },
@@ -941,7 +943,7 @@ export const DOCS: Record<DocKey, DocDef> = {
         kind: "bool",
         help: "If you turn this off, also correct the privacy policy.",
       },
-      { key: "showThemes", label: "Show the colour theme switcher", kind: "bool" },
+      { key: "showThemes", label: "Show the color theme switcher", kind: "bool" },
       { key: "showChat", label: "Show the WhatsApp chat button", kind: "bool" },
       {
         key: "leadOwner",

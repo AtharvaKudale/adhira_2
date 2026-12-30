@@ -28,7 +28,7 @@ export function Footer({ hideThemeSwitcher = false }: { hideThemeSwitcher?: bool
 
   return (
     <footer id="footer" className="bg-background">
-      <div className="mx-auto grid max-w-[1500px] gap-12 px-5 py-20 sm:px-8 md:grid-cols-2 lg:grid-cols-12 lg:px-12">
+      <div className="landing-section-space mx-auto grid max-w-[1500px] gap-7 px-5 sm:px-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:px-12">
         <div className="lg:col-span-4">
           <img src={logo.src} alt={docs.header.logoAlt} width={885} height={243} loading="lazy" className="h-11 w-auto" />
           <p className="mt-6 max-w-xs text-sm text-muted-foreground">

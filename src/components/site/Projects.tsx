@@ -1,10 +1,33 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Blocks,
+  CircleCheck,
+  Droplets,
+  Dumbbell,
+  Fence,
+  FileCheck,
+  Footprints,
+  Gamepad2,
+  House,
+  Lamp,
+  Landmark,
+  MapPin,
+  Mountain,
+  Route,
+  ShieldCheck,
+  Signpost,
+  Trees,
+  WavesLadder,
+  Zap,
+  type LucideIcon,
+} from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { SiteProject } from "@/lib/cms/catalog";
 import { mapSearch } from "@/lib/cms/embeds";
-import { fill, nn, useSite } from "@/lib/cms/site";
+import { fill, nn, projectsForSection, useSite } from "@/lib/cms/site";
 import { ctaStyles, Eyebrow, Illustrative, Picture } from "./ui";
 
 type OpenProps = { onOpen: (id: string) => void };
@@ -13,18 +36,18 @@ export function Projects({ onOpen }: OpenProps) {
   const { docs, projects, filters } = useSite();
   const copy = docs.projects;
   const [filter, setFilter] = useState("");
-  const featured = projects.filter((p) => p.featured).slice(0, copy.limit ?? undefined);
+  const featured = projectsForSection({ docs, projects });
   const visible = filter === "" ? featured : featured.filter((p) => p.status === filter);
   if (featured.length === 0) return null;
 
   return (
-    <section id="projects" className="bg-primary py-24 text-primary-foreground lg:py-36">
+    <section id="projects" className="landing-section-space bg-project-surface text-paper">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
-        <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="reveal flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <Eyebrow className="text-crimson-soft">{copy.eyebrow}</Eyebrow>
-            <h2 className="mt-6 text-5xl sm:text-7xl">
-              {copy.heading} <em className="font-normal text-crimson-soft">{copy.emphasis}</em>
+            <Eyebrow className="text-project-accent">{copy.eyebrow}</Eyebrow>
+            <h2 className="mt-3 text-4xl sm:text-5xl lg:text-6xl">
+              {copy.heading} <em className="font-normal text-project-accent">{copy.emphasis}</em>
             </h2>
           </div>
           <div role="group" aria-label="Filter projects by status" className="flex flex-wrap gap-2">
@@ -35,8 +58,8 @@ export function Projects({ onOpen }: OpenProps) {
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
                 className={cn(
-                  "min-h-11 cursor-pointer border px-5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300",
-                  filter === f ? "border-cta bg-cta text-cta-foreground" : "border-paper/35 text-paper/80 hover:border-paper hover:text-paper",
+                  "min-h-11 cursor-pointer border px-3 text-[0.7rem] font-semibold uppercase tracking-[0.15em] transition-colors duration-300 sm:px-5 sm:tracking-[0.2em]",
+                  filter === f ? "border-cta bg-cta text-cta-foreground" : "border-paper/35 text-paper/90 hover:border-paper hover:text-paper",
                 )}
               >
                 {f || copy.allLabel}
@@ -45,49 +68,47 @@ export function Projects({ onOpen }: OpenProps) {
           </div>
         </div>
 
-        <div className="mt-16 space-y-20 lg:mt-24 lg:space-y-32">
+        <div className={cn("mt-6 grid gap-10 md:mt-8 md:gap-14", visible.length > 1 && "featured-project-stack")}>
           {visible.map((p, i) => (
             <article
               key={p.id}
               id={p.id}
-              className={cn("reveal grid items-end gap-8 lg:grid-cols-12 lg:gap-12")}
+              className="featured-project-card reveal grid items-center gap-4 md:grid-cols-2 md:gap-8 lg:gap-10"
             >
               <button
                 type="button"
                 onClick={() => onOpen(p.id)}
                 aria-label={`Explore ${p.name}`}
                 className={cn(
-                  "group relative block cursor-pointer overflow-hidden text-left",
-                  i % 3 === 0 && "aspect-[4/3] lg:col-span-8 lg:aspect-[16/10]",
-                  i % 3 === 1 && "aspect-[4/3] lg:col-span-6 lg:col-start-7 lg:row-start-1 lg:aspect-[4/5]",
-                  i % 3 === 2 && "aspect-[4/3] lg:col-span-7 lg:col-start-2 lg:aspect-[3/2]",
+                  "group relative block aspect-[16/10] w-full min-w-0 cursor-pointer overflow-hidden text-left",
+                  i % 2 === 1 && "md:col-start-2 md:row-start-1",
                 )}
               >
-                <Picture photo={p.cover} sizes="(min-width: 1024px) 60vw, 100vw" className="img-zoom" />
+                <Picture photo={p.cover} sizes="(min-width: 1500px) 43rem, (min-width: 768px) 46vw, 100vw" className="img-zoom absolute inset-0" />
                 <Illustrative photo={p.cover} />
               </button>
 
-              <div className={cn("lg:pb-6", i % 3 === 0 && "lg:col-span-4", i % 3 === 1 && "lg:col-span-5 lg:col-start-1 lg:row-start-1", i % 3 === 2 && "lg:col-span-4")}>
-                <p className="flex items-center gap-3 font-display text-2xl text-crimson-soft">
+              <div className={cn("min-w-0 wrap-anywhere", i % 2 === 1 && "md:col-start-1 md:row-start-1")}>
+                <p className="flex items-center gap-3 font-display text-2xl text-project-accent">
                   {nn(i + 1)}
-                  <span className="eyebrow border-l border-paper/25 pl-3 font-sans text-paper/80">{p.status}</span>
+                  <span className="eyebrow border-l border-paper/25 pl-3 font-sans text-paper/90">{p.status}</span>
                 </p>
-                <h3 className="mt-3 text-5xl sm:text-6xl">{p.name}</h3>
+                <h3 className="mt-2 text-4xl lg:text-5xl">{p.name}</h3>
                 {p.subtitle && <p className="mt-1 font-display text-2xl italic text-paper/80">{p.subtitle}</p>}
-                <p className="mt-4 flex items-center gap-2 text-sm text-paper/75">
-                  <MapPin className="size-4 text-crimson-soft" strokeWidth={1.5} /> {p.place}
+                <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-paper/90">
+                  <MapPin className="size-4 shrink-0 text-project-accent" strokeWidth={1.5} /> {p.place}
                   <span aria-hidden className="mx-1 h-3 w-px bg-paper/30" />
                   {p.type}
                 </p>
-                <dl className="mt-8 grid grid-cols-2 gap-x-6 border-t border-paper/15">
+                <dl className="mt-4 grid grid-cols-2 gap-x-4 border-t border-paper/15">
                   {p.facts.slice(2, 4).map((f) => (
-                    <div key={f.label} className="border-b border-paper/15 py-4">
-                      <dt className="text-xs text-paper/55">{f.label}</dt>
+                    <div key={f.label} className="min-w-0 border-b border-paper/15 py-2.5">
+                      <dt className="text-xs text-paper/85">{f.label}</dt>
                       <dd className="mt-1 text-sm">{f.value}</dd>
                     </div>
                   ))}
                 </dl>
-                <button type="button" onClick={() => onOpen(p.id)} className={cn(ctaStyles.lineLight, "mt-8")}>
+                <button type="button" onClick={() => onOpen(p.id)} className={cn(ctaStyles.lineLight, "mt-4 max-w-full text-center")}>
                   {copy.buttonLabel} <ArrowRight className="size-4" strokeWidth={1.5} />
                 </button>
               </div>
@@ -102,20 +123,21 @@ export function Projects({ onOpen }: OpenProps) {
 export function Categories({ onOpen }: OpenProps) {
   const { docs, projects, domains, domainPhoto } = useSite();
   const copy = docs.domains;
+  const featured = projectsForSection({ docs, projects });
   if (domains.length === 0) return null;
   return (
-    <section id="categories" className="mx-auto max-w-[1500px] px-5 py-24 sm:px-8 lg:px-12 lg:py-36">
+    <section id="categories" className="landing-section-space mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
       <div className="reveal max-w-2xl">
         <Eyebrow>{copy.eyebrow}</Eyebrow>
         <h2 className="mt-6 text-5xl text-primary sm:text-6xl">{copy.heading}</h2>
       </div>
 
-      <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {domains.map((c, i) => {
+      <div className="mt-7 grid gap-4 sm:mt-9 sm:grid-cols-2 lg:auto-rows-fr lg:grid-cols-4">
+        {domains.map((c) => {
           const photo = domainPhoto(c.id);
-          const matching = projects.filter((p) => p.category === c.id);
+          const matching = featured.filter((p) => p.category === c.id);
           return (
-            <div key={c.id} className={cn("reveal group relative flex min-h-[26rem] flex-col justify-end overflow-hidden bg-navy-deep p-7 text-paper lg:min-h-[34rem]", i % 2 === 1 && "lg:mt-12")}>
+            <div key={c.id} className="reveal group relative flex min-h-[20rem] flex-col justify-end overflow-hidden bg-navy-deep p-6 text-paper lg:min-h-[25rem]">
               {photo && <Picture photo={photo} sizes="(min-width: 768px) 33vw, 100vw" className="img-zoom absolute inset-0" />}
               <div aria-hidden className="absolute inset-0 bg-linear-to-t from-photo-overlay via-photo-overlay/55 to-transparent" />
               <div className="relative">
@@ -155,6 +177,26 @@ type DialogProps = {
   onBook: (name: string) => void;
 };
 
+const amenityIcons: readonly [RegExp, LucideIcon][] = [
+  [/\b(?:cctv|security|surveillance)\b/i, ShieldCheck],
+  [/\b(?:pool|swimming)\b/i, WavesLadder],
+  [/\b(?:jogging|walking|running)\b/i, Footprints],
+  [/\b(?:trekking|hiking|trails?)\b/i, Mountain],
+  [/\b(?:temple|shrine)\b/i, Landmark],
+  [/\bclub\s*house\b/i, House],
+  [/\b(?:gym|fitness)\b/i, Dumbbell],
+  [/\bplay\s*(?:area|ground)\b/i, Blocks],
+  [/\bgames\b/i, Gamepad2],
+  [/\b(?:trees?|plantation|gardens?|landscaping)\b/i, Trees],
+  [/\b(?:fences?|fencing|gates?)\b/i, Fence],
+  [/\b(?:street\s*lights?|lighting)\b/i, Lamp],
+  [/\b(?:name\s*boards?|signage)\b/i, Signpost],
+  [/\b(?:title|approval)\b/i, FileCheck],
+  [/\b(?:roads?|driveways?)\b/i, Route],
+  [/\bwater\b/i, Droplets],
+  [/\b(?:electricity|power|solar)\b/i, Zap],
+];
+
 export function ProjectDialog({ project, onClose, onBook }: DialogProps) {
   const copy = useSite().docs.projects;
   const cover = project?.cover;
@@ -183,11 +225,17 @@ export function ProjectDialog({ project, onClose, onBook }: DialogProps) {
                   <>
                     <h4 className="eyebrow mt-12 text-muted-foreground">{copy.amenitiesLabel}</h4>
                     <ul className="mt-5 grid gap-x-8 sm:grid-cols-2">
-                      {project.amenities.map((a) => (
-                        <li key={a} className="flex items-start gap-3 border-b border-border py-3 text-sm">
-                          <Check className="mt-0.5 size-4 shrink-0 text-crimson-deep" strokeWidth={1.5} /> {a}
-                        </li>
-                      ))}
+                      {project.amenities.map((amenity) => {
+                        const Icon = amenityIcons.find(([pattern]) => pattern.test(amenity))?.[1] ?? CircleCheck;
+                        return (
+                          <li key={amenity} className="flex min-w-0 items-center gap-3 border-b border-border py-3 text-sm">
+                            <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary text-primary">
+                              <Icon aria-hidden className="size-[1.125rem]" strokeWidth={1.6} />
+                            </span>
+                            <span className="min-w-0 wrap-anywhere">{amenity}</span>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </>
                 )}

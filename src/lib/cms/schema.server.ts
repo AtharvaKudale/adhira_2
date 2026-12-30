@@ -341,4 +341,74 @@ do $f$ declare t text; begin
 end $f$;
 `,
   },
+  {
+    id: "004_public_copy",
+    sql: `
+do $f$ declare edit record; begin
+  for edit in select * from (values
+    ('documents', 'about', 'Sujata Chavan', 'Dr. Sujata Chavan'),
+    ('documents', 'about', 'Dr Sujata Chavan', 'Dr. Sujata Chavan'),
+    ('documents', 'about', 'Adhira Realtors Pvt. Ltd. was established on 15th December 2022, with a vision to build a trusted and professionally managed land-development and plotted real-estate business.', 'Adhira Realtors Pvt. Ltd. was established on 15 December 2022 to build a trusted, professionally managed business in land development and plotted real estate.'),
+    ('documents', 'about', 'Driven by a dedicated team and a customer-first approach, we believe every plot represents more than just land — it represents an opportunity, a dream, and a legacy for generations to come.', 'Our team puts customers first. We see every plot as an opportunity to realize a dream and build a legacy for future generations.'),
+    ('documents', 'trust', 'No. of Projects', 'Projects'),
+    ('documents', 'faq', 'Vanbhoomi offers 11 guntha+ farmhouse plots, Urawade offers 11,000 sq.ft residential NA plots, Vedpuram offers 5,500 to 11,000 sq.ft bungalow plots, and Warak and Nive Phase 1 offer 1-acre+ farmhouse plots.', 'Vanbhoomi offers farmhouse plots of 11 gunthas or more. Urawade offers 11,000 sq. ft. residential NA plots, and Vedpuram offers bungalow plots ranging from 5,500 to 11,000 sq. ft. Warak and Nive Phase 1 offer farmhouse plots of 1 acre or more.'),
+    ('documents', 'faq', 'The process is simple and transparent. You browse the available plots, select the one that fits your needs, and our team guides you through the entire process, including documentation and financial assistance options.', 'Browse the available plots and choose one that fits your needs. Our team will guide you through the purchase, help with the paperwork, and explain the available financing options.'),
+    ('documents', 'faq', 'Use the form on this page, call us, or message us on WhatsApp. There is no commitment required for a site visit.', 'Use the form on this page, call us, or message us on WhatsApp. A site visit does not require a commitment.'),
+    ('properties', 'vanbhoomi', 'An ongoing farmhouse plotted development spread over 130+ acres in Kule, Mulshi, known for its Mini Mahabaleshwar climate. Vastu-compliant plots of 11 guntha and above, with tar roads, native tree plantation and rainwater harvesting planned into the layout.', 'This ongoing farmhouse development spans more than 130 acres in Kule, Mulshi, an area known for its Mini Mahabaleshwar climate. The layout includes Vastu-compliant plots of 11 gunthas or more, with paved roads, native trees and rainwater harvesting planned.'),
+    ('properties', 'vanbhoomi', '11 guntha+', '11 gunthas or more'),
+    ('properties', 'urawade', 'Ongoing NA residential plotting across 3 acres in Urawade.', 'An ongoing residential NA development spanning 3 acres in Urawade.'),
+    ('properties', 'urawade', 'An ongoing residential NA plotting project spread across 3 acres in Urawade, offering spacious 11,000 sq.ft plots in the Urawade–Pirangut corridor near Hinjewadi Phase 1.', 'This ongoing residential NA development spans 3 acres and offers 11,000 sq. ft. plots in the Urawade–Pirangut corridor near Hinjewadi Phase 1.'),
+    ('properties', 'urawade', 'Residential NA plotting', 'Residential NA plots'),
+    ('properties', 'vedpuram', 'Nineteen bungalow plots on level table land, 7 km from Chandani Chowk.', 'Nineteen bungalow plots on level ground, 7 km from Chandani Chowk.'),
+    ('properties', 'vedpuram', 'R-Zone bungalow plots of 5,500 to 11,000 sq.ft across 10+ acres of table land in Bhukum. Phase 1 has only 19 plots, with clear title documentation and a separate 7/12 for larger plots.', 'R-Zone bungalow plots range from 5,500 to 11,000 sq. ft. across more than 10 acres of level ground in Bhukum. Phase 1 has 19 plots, with clear title documentation and a separate 7/12 extract for larger plots.'),
+    ('properties', 'vedpuram', 'From ₹1,800 per sq.ft + taxes', 'From ₹1,800 per sq. ft. plus taxes'),
+    ('properties', 'vedpuram', '5,500 – 11,000 sq.ft', '5,500–11,000 sq. ft.'),
+    ('properties', 'urawade', '11,000 sq.ft', '11,000 sq. ft.'),
+    ('properties', 'warak', 'A pre-launch farmhouse development in Warak spanning 150 acres, designed for generous 1-acre estate plots surrounded by nature. Register your interest for early project details and site visits.', 'This 150-acre farmhouse development in Warak is planned around 1-acre estate plots surrounded by nature. Register your interest to receive early project details and arrange a site visit.'),
+    ('properties', 'nive-phase-1', 'Pre-launch 1-acre+ farmhouse plots spread over 20 acres in Nive.', 'Pre-launch farmhouse plots of 1 acre or more across 20 acres in Nive.'),
+    ('properties', 'nive-phase-1', '1 acre+', '1 acre or more'),
+    ('articles', 'seven-checks-before-buying-plot', 'Seven essential things to check before buying a plot in Pune or nearby areas.', 'Seven things to check before buying a plot in or around Pune.'),
+    ('articles', 'seven-checks-before-buying-plot', 'Check ownership records, 7/12 extract, mutation entries and previous sale deeds, as applicable. Always get the property title independently verified by a qualified lawyer.', 'Check the ownership records, the 7/12 extract, mutation entries and previous sale deeds, as applicable. Ask a qualified lawyer to verify the property title independently.'),
+    ('articles', 'seven-checks-before-buying-plot', 'Whether buying for a dream home or investment, consider your intended use, holding period, resale demand and budget. Remember, land appreciation is never guaranteed.', 'Whether you are buying land for a home or as an investment, consider your intended use, holding period, resale demand and budget. Land appreciation is never guaranteed.'),
+    ('articles', 'seven-checks-before-buying-plot', 'The right plot is not just about the best view or lowest price. It is about legal clarity, the right location and a decision that suits your future goals. At Adhira Realtors, we believe informed decisions lead to better property buying experiences.', 'When comparing plots, consider the title, location and how each plot fits your long-term plans. At Adhira Realtors, we help buyers make informed decisions.'),
+    ('articles', 'gold-vs-stocks-vs-land', 'Comparing three popular investment options to match your goals, risk tolerance, and timeline.', 'Compare three popular investment options based on your goals, risk tolerance and timeline.'),
+    ('articles', 'gold-vs-stocks-vs-land', 'Offers exposure to different industries.', 'Stocks offer exposure to different industries.'),
+    ('articles', 'gold-vs-stocks-vs-land', 'Provides opportunities for long-term growth.', 'Stocks provide opportunities for long-term growth.'),
+    ('articles', 'gold-vs-stocks-vs-land', 'What is your goal? Wealth creation, property ownership, or future home planning?', 'What is your goal? Are you building wealth, looking to own property or planning a future home?'),
+    ('documents', 'projects', 'opens full size', 'opens at full size'),
+    ('documents', 'blogs', 'Blogs & Buyer Guides', 'Blogs & Buyer’s Guides'),
+    ('documents', 'visit', 'This opens WhatsApp with your details filled in. Your request reaches us once you press send there.', 'This opens a WhatsApp message with your details filled in. Tap Send in WhatsApp to send us the message.'),
+    ('documents', 'visit', 'WhatsApp has opened with your details filled in. Press send there to reach our team.', 'Your WhatsApp message is ready. Tap Send in WhatsApp to contact our team.'),
+    ('documents', 'privacy', 'For any question about your information, write to {email}.', 'If you have questions about your information, email {email}.'),
+    ('documents', 'locations', 'Shivaji Nagar, Pune', 'Shivajinagar, Pune')
+  ) as corrections(table_name, id, original, corrected) loop
+    -- Match complete JSON strings in the original records, including saved drafts and schedules.
+    execute format(
+      'update adhira.%I
+       set draft = replace(draft::text, $2, $3)::jsonb,
+           live = replace(live::text, $2, $3)::jsonb,
+           scheduled = replace(scheduled::text, $2, $3)::jsonb,
+           fallback = replace(fallback::text, $2, $3)::jsonb,
+           version = version + 1
+       where id = $1 and strpos(concat_ws('''', draft, live, scheduled, fallback), $2) > 0',
+       edit.table_name
+    ) using edit.id, to_jsonb(edit.original)::text, to_jsonb(edit.corrected)::text;
+  end loop;
+end $f$;
+
+update adhira.master_items as item
+   set name = correction.corrected, version = item.version + 1
+  from (values
+    ('amenity-club-house', 'Club house', 'Clubhouse'),
+    ('amenity-kids-play-area', 'Kids play area', 'Children’s play area'),
+    ('amenity-12-m-and-9-m-wide-concrete-roads', '12 m and 9 m wide concrete roads', 'Concrete roads 12 m and 9 m wide')
+  ) as correction(id, original, corrected)
+ where item.id = correction.id and item.name = correction.original
+   and not exists (
+     select 1 from adhira.master_items other
+     where other.kind = item.kind and other.deleted_at is null
+       and lower(other.name) = lower(correction.corrected)
+   );
+`,
+  },
 ];

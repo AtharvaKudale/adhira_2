@@ -56,7 +56,7 @@ export function Visit({ project, onProjectChange }: Props) {
 
   return (
     <section id="visit" className="bg-navy-deep text-paper">
-      <div className="mx-auto grid max-w-[1500px] gap-16 px-5 py-24 sm:px-8 lg:grid-cols-12 lg:px-12 lg:py-36">
+      <div className="landing-section-space mx-auto grid max-w-[1500px] gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-12">
         <div className="reveal lg:col-span-5">
           <Eyebrow className="text-crimson-soft">{copy.eyebrow}</Eyebrow>
           <h2 className="mt-6 text-5xl sm:text-7xl">
@@ -82,7 +82,7 @@ export function Visit({ project, onProjectChange }: Props) {
           </ul>
         </div>
 
-        <form onSubmit={submit} onFocus={() => (opening.current ||= performance.now())} noValidate className="reveal grid gap-8 sm:grid-cols-2 lg:col-span-6 lg:col-start-7" aria-label="Book a site visit">
+        <form onSubmit={submit} onFocus={() => (opening.current ||= performance.now())} noValidate className="reveal grid gap-5 sm:grid-cols-2 lg:col-span-6 lg:col-start-7" aria-label="Book a site visit">
           <div className="sm:col-span-2">
             <label htmlFor="v-name" className={label}>{copy.nameLabel}</label>
             <input id="v-name" name="name" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errors.name} aria-describedby={errors.name ? "v-name-e" : undefined} className={field} />

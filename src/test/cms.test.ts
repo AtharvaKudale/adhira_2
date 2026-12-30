@@ -6,7 +6,7 @@ import { DEFAULTS, DOC_KEYS } from "@/lib/cms/documents";
 import { saveEnquiry } from "@/lib/cms/enquiry.server";
 import { ALL_PERMISSIONS, DEFAULT_ROLES } from "@/lib/cms/permissions";
 import { noteMissing, redirectFor } from "@/lib/cms/redirects.server";
-import { BUILT_IN } from "@/lib/cms/site";
+import { BUILT_IN, projectsForSection } from "@/lib/cms/site";
 import { loadSite, robots, sitemap } from "@/lib/cms/site.server";
 import { call, ok, ORIGIN, picture, place, uploaded } from "./media-helper";
 
@@ -265,6 +265,14 @@ describe("properties", () => {
     expect((await site({ project: "riverside-baner" }))!.head.canonical).toContain(
       "project=riverside-baner",
     );
+
+    await ok(await call(`content/properties/${id}`, "PATCH", { featured: true }));
+    const listed = async () => projectsForSection((await site())!).some((x) => x.id === id);
+    expect(await listed()).toBe(true);
+    await post(`content/properties/${id}/unpublish`);
+    expect(await listed()).toBe(false);
+    await publish(`properties/${id}`);
+    expect(await listed()).toBe(true);
 
     await post(`content/properties/${id}/archive`);
     expect(await site({ project: "riverside-baner" }), "archived pages are gone").toBeNull();

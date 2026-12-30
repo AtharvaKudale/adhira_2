@@ -12,7 +12,7 @@ export function Blogs() {
 
   if (blogs.length === 0) return null;
   return (
-    <section id="blogs" className="border-t border-border bg-secondary py-24 lg:py-36">
+    <section id="blogs" className="landing-section-space border-t border-border bg-secondary">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -23,9 +23,9 @@ export function Blogs() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-8 lg:grid-cols-2">
+        <div className="mt-7 grid gap-5 sm:mt-9 lg:grid-cols-2">
           {blogs.map((post, i) => (
-            <article key={post.id} className="reveal flex flex-col justify-between border border-border bg-background p-8 sm:p-10">
+            <article key={post.id} className="reveal flex flex-col justify-between border border-border bg-background p-5 sm:p-7">
               <div>
                 <p className="flex items-center gap-3 eyebrow text-crimson-deep">
                   <span>{nn(i + 1)}</span>
@@ -34,7 +34,7 @@ export function Blogs() {
                 </p>
                 <h3 className="mt-5 font-display text-3xl leading-tight text-primary sm:text-4xl">{post.cardTitle}</h3>
               </div>
-              <div className="mt-8 border-t border-border pt-6">
+              <div className="mt-5 border-t border-border pt-4">
                 <button type="button" onClick={() => setActive(post)} className={ctaStyles.lineDark}>
                   {copy.buttonLabel} <ArrowRight className="size-4" strokeWidth={1.5} />
                 </button>

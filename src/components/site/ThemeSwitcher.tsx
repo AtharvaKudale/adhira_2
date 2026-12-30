@@ -40,7 +40,7 @@ export function ThemeSwitcher() {
           <>
             <DialogTitle className="sr-only">Client Theme Studio - Demo Mode</DialogTitle>
             <DialogDescription className="sr-only">
-              Create and share a custom website colour palette. Changes are isolated from official
+              Create and share a custom website color palette. Changes are isolated from official
               themes.
             </DialogDescription>
             <ThemeStudio onBack={() => setStudioOpen(false)} />
@@ -70,7 +70,7 @@ export function ThemeSwitcher() {
                     )}
                   >
                     <div
-                      aria-label={`${theme.version} colour palette preview`}
+                      aria-label={`${theme.version} color palette preview`}
                       className="mb-4 grid h-12 overflow-hidden"
                       style={{
                         gridTemplateColumns: `repeat(${theme.colors.length}, minmax(0, 1fr))`,

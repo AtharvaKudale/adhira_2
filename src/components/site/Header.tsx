@@ -62,7 +62,7 @@ export function Header() {
             href={copy.ctaHref}
             className={cn(
               "hidden min-h-11 items-center px-5 text-[0.7rem] font-semibold uppercase tracking-[0.2em] transition-colors duration-300 sm:inline-flex",
-              solid ? "bg-primary text-primary-foreground hover:bg-navy-deep" : "border border-paper/50 hover:bg-paper hover:text-navy-deep",
+              solid ? "bg-primary text-primary-foreground hover:bg-navy-deep hover:text-paper" : "border border-paper/50 hover:bg-paper hover:text-navy-deep",
             )}
           >
             {copy.ctaLabel}
@@ -72,29 +72,31 @@ export function Header() {
             <DialogTrigger className="grid size-11 cursor-pointer place-items-center lg:hidden" aria-label="Open menu">
               <Menu className="size-6" strokeWidth={1.5} />
             </DialogTrigger>
-            <DialogContent className="left-0 top-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col justify-between gap-0 border-0 bg-navy-deep p-8 pt-24 text-paper sm:rounded-none data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100">
+            <DialogContent className="mobile-site-menu left-0 top-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 border-0 bg-navy-deep p-0 text-paper sm:rounded-none data-[state=closed]:zoom-out-100 data-[state=open]:zoom-in-100">
               <DialogTitle className="sr-only">Menu</DialogTitle>
               <DialogDescription className="sr-only">Site navigation</DialogDescription>
-              <nav aria-label="Mobile">
-                <ul className="space-y-1">
-                  {navLinks.map((l, i) => (
-                    <li key={l.id} className="border-b border-paper/15">
-                      <a href={l.href} onClick={() => setOpen(false)} className="flex items-baseline gap-5 py-4 font-display text-4xl">
-                        <span className="font-sans text-xs text-crimson-soft">0{i + 1}</span>
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <div className="space-y-5">
-                <a href={copy.ctaHref} onClick={() => setOpen(false)} className={cn(ctaStyles.crimson, "w-full")}>
-                  {copy.ctaLabel}
-                </a>
-                <p className="text-sm text-paper/70">
-                  <a href={company.phoneHref} className="block py-1">{company.phone}</a>
-                  <a href={`mailto:${company.email}`} className="block py-1">{company.email}</a>
-                </p>
+              <div className="mobile-site-menu__body">
+                <nav aria-label="Mobile">
+                  <ul className="space-y-1">
+                    {navLinks.map((l, i) => (
+                      <li key={l.id} className="border-b border-paper/15">
+                        <a href={l.href} onClick={() => setOpen(false)} className="flex items-baseline gap-5 py-4 font-display text-4xl wrap-anywhere">
+                          <span className="font-sans text-xs text-crimson-soft">0{i + 1}</span>
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <div className="space-y-5">
+                  <a href={copy.ctaHref} onClick={() => setOpen(false)} className={cn(ctaStyles.crimson, "w-full text-center")}>
+                    {copy.ctaLabel}
+                  </a>
+                  <p className="text-sm text-paper/70">
+                    <a href={company.phoneHref} className="block py-1">{company.phone}</a>
+                    <a href={`mailto:${company.email}`} className="block py-1 wrap-anywhere">{company.email}</a>
+                  </p>
+                </div>
               </div>
             </DialogContent>
           </Dialog>

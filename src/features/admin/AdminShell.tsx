@@ -77,16 +77,16 @@ export function AdminShell({ children, ...side }: Props) {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center gap-3 border-b border-border bg-background px-4 sm:px-6">
+        <header className="flex min-h-16 items-center gap-3 border-b border-border bg-background px-4 py-2 sm:px-6">
           <button
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Open menu"
-            className="grid size-10 cursor-pointer place-items-center rounded-md border border-border lg:hidden"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-md border border-border lg:hidden"
           >
             <Menu className="size-4" aria-hidden />
           </button>
-          <h1 className="min-w-0 flex-1 truncate text-lg font-semibold text-primary">
+          <h1 className="min-w-0 flex-1 text-lg leading-tight font-semibold wrap-anywhere text-primary">
             {current.label}
           </h1>
           <p className="hidden text-xs text-muted-foreground md:block">{current.hint}</p>

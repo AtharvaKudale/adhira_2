@@ -59,46 +59,66 @@ export function WhatsAppIcon({ className }: { className?: string }) {
   return <MessageCircle aria-hidden strokeWidth={1.5} className={className} />;
 }
 
-/** Only arm motion after hydration; without JavaScript all content remains visible. */
+/** Replay entry motion after a block leaves the viewport. Content is visible by default. */
 export function ScrollReveals() {
   useEffect(() => {
     const root = document.getElementById("main");
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!root || preference.matches || !window.IntersectionObserver) return;
+    if (!root || !window.IntersectionObserver) return;
 
+    const observed = new Set<Element>();
+    let initial = new WeakSet<Element>();
     const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
-      }
-    }, { rootMargin: "0px 0px -40px 0px", threshold: 0 });
-
-    const register = () => {
-      root.querySelectorAll<HTMLElement>(".reveal:not(.reveal-ready)").forEach((element) => {
-        element.classList.add("reveal-ready");
-        // Already visible or above the viewport? Never hide it after page load.
-        if (element.getBoundingClientRect().top < window.innerHeight - 40 || preference.matches) {
-          element.classList.add("is-revealed");
-        } else {
-          observer.observe(element);
+      for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+        if (!observed.has(target)) continue;
+        const wasPresent = initial.delete(target);
+        if (!isIntersecting) {
+          target.removeAttribute("data-scroll-reveal");
+          continue;
         }
-      });
+        // Leave anything already on screen at hydration or after a motion setting change alone.
+        if (wasPresent) continue;
+        const middle = rootBounds ? (rootBounds.top + rootBounds.bottom) / 2 : window.innerHeight / 2;
+        target.setAttribute("data-scroll-reveal", boundingClientRect.top < middle ? "down" : "up");
+      }
+    });
+
+    const register = (skipVisible = false) => {
+      for (const element of observed) {
+        if (!root.contains(element)) {
+          observer.unobserve(element);
+          observed.delete(element);
+          element.removeAttribute("data-scroll-reveal");
+        }
+      }
+      for (const element of root.querySelectorAll(".reveal")) {
+        if (observed.has(element)) continue;
+        if (skipVisible) initial.add(element);
+        observed.add(element);
+        observer.observe(element);
+      }
     };
-    register();
-    const mutations = new MutationObserver(register);
-    mutations.observe(root, { childList: true, subtree: true });
-    const showAll = () => {
-      if (!preference.matches) return;
+    const mutations = new MutationObserver(() => register());
+
+    const stop = () => {
       observer.disconnect();
-      root.querySelectorAll(".reveal-ready").forEach((element) => element.classList.add("is-revealed"));
-    };
-    preference.addEventListener("change", showAll);
-    return () => {
-      observer.disconnect();
+      observer.takeRecords();
       mutations.disconnect();
-      preference.removeEventListener("change", showAll);
-      root.querySelectorAll(".reveal-ready").forEach((element) => element.classList.remove("reveal-ready", "is-revealed"));
+      for (const element of observed) element.removeAttribute("data-scroll-reveal");
+      observed.clear();
+      initial = new WeakSet<Element>();
+    };
+    const updateMotion = () => {
+      stop();
+      if (preference.matches) return;
+      register(true);
+      mutations.observe(root, { childList: true, subtree: true });
+    };
+    updateMotion();
+    preference.addEventListener("change", updateMotion);
+    return () => {
+      preference.removeEventListener("change", updateMotion);
+      stop();
     };
   }, []);
   return null;

@@ -71,6 +71,11 @@ export const BUILT_IN: SiteData = {
 
 export const SiteContext = createContext<SiteData>(BUILT_IN);
 
+export function projectsForSection({ docs, projects }: Pick<SiteData, "docs" | "projects">) {
+  if (!docs.layout.sections.some((section) => section.id === "projects" && section.on)) return [];
+  return projects.filter((project) => project.featured).slice(0, docs.projects.limit ?? undefined);
+}
+
 export function useSite() {
   const site = useContext(SiteContext);
   const { business } = site.docs;

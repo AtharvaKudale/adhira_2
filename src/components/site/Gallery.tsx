@@ -38,7 +38,7 @@ export function Gallery() {
 
   if (items.length === 0) return null;
   return (
-    <section id="gallery" className="bg-secondary py-24 lg:py-36">
+    <section id="gallery" className="landing-section-space bg-secondary">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
         <div className="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
@@ -50,7 +50,7 @@ export function Gallery() {
           </p>
         </div>
 
-        <ul className="mt-14 grid auto-rows-[9rem] grid-cols-2 gap-3 sm:auto-rows-[13rem] md:grid-cols-12 lg:auto-rows-[17rem] lg:gap-4">
+        <ul className="mt-7 grid auto-rows-[clamp(7rem,17vw,14rem)] grid-cols-2 gap-3 sm:mt-9 md:grid-cols-12 lg:gap-4">
           {items.map((it, i) => (
             <li key={i} className={cn("reveal", it.span)}>
               <button
@@ -83,7 +83,7 @@ export function Gallery() {
               <DialogDescription className="text-center text-sm text-paper/75">
                 {current.caption}
                 {!current.sitePhoto && " · Representative image"}
-                <span className="ml-3 text-paper/50">
+                <span className="ml-3 text-paper/75">
                   {(index ?? 0) + 1} / {items.length}
                 </span>
               </DialogDescription>

@@ -106,7 +106,7 @@ export const navLinks = [
 
 export const trustFacts = [
   { value: "15+", label: "Years of Excellence" },
-  { value: "15+", label: "No. of Projects" },
+  { value: "15+", label: "Projects" },
   { value: "1800+", label: "Happy Customers" },
   { value: "2022", label: "Established in Pune" },
   { value: "Clear title", label: "Transparent documentation" },
@@ -138,10 +138,10 @@ export const aboutContent = {
   heading: "A Reputation Built on Trust,",
   headingEm: "Driven by Vision.",
   origin:
-    "Adhira Realtors Pvt. Ltd. was established on 15th December 2022, with a vision to build a trusted and professionally managed land-development and plotted real-estate business.",
+    "Adhira Realtors Pvt. Ltd. was established on 15 December 2022 to build a trusted, professionally managed business in land development and plotted real estate.",
   paragraphs: [
     "Headquartered in Pune, Adhira Realtors specializes in plot investments, offering carefully selected land opportunities for those looking to secure their future, build their dream homes, or create long-term wealth.",
-    "Driven by a dedicated team and a customer-first approach, we believe every plot represents more than just land — it represents an opportunity, a dream, and a legacy for generations to come.",
+    "Our team puts customers first. We see every plot as an opportunity to realize a dream and build a legacy for future generations.",
   ],
   belief:
     "At Adhira Realtors, we believe that land is more than just an investment — it is the foundation of future possibilities. Through a customer-first approach, ethical practices, and a vision for long-term growth, we aim to turn every land purchase into a meaningful step toward a secure future.",
@@ -153,7 +153,7 @@ export const aboutContent = {
 
 export const leadership = [
   { name: "Deepak Chavan", role: "Managing Director" },
-  { name: "Sujata Chavan", role: "Director" },
+  { name: "Dr. Sujata Chavan", role: "Director" },
   { name: "Architecture", role: "Architectural guidance" },
   { name: "Legal Counsel", role: "Advocate" },
 ] as const;
@@ -191,16 +191,16 @@ export const projects: Project[] = [
     status: "Ongoing",
     tagline: "Farmhouse plots across 130+ acres in the hills of Mulshi.",
     summary:
-      "An ongoing farmhouse plotted development spread over 130+ acres in Kule, Mulshi, known for its Mini Mahabaleshwar climate. Vastu-compliant plots of 11 guntha and above, with tar roads, native tree plantation and rainwater harvesting planned into the layout.",
+      "This ongoing farmhouse development spans more than 130 acres in Kule, Mulshi, an area known for its Mini Mahabaleshwar climate. The layout includes Vastu-compliant plots of 11 gunthas or more, with paved roads, native trees and rainwater harvesting planned.",
     price: "On request",
     facts: [
       { label: "Location", value: "Kule, Mulshi" },
       { label: "Type", value: "Farmhouse plots" },
       { label: "Total area", value: "130+ acres" },
-      { label: "Plot sizes", value: "11 guntha+" },
+      { label: "Plot sizes", value: "11 gunthas or more" },
       { label: "Status", value: "Ongoing" },
     ],
-    amenities: ["Jogging track", "Swimming pool", "Wide roads", "Temple", "Club house", "24/7 CCTV security", "Plantation", "Trekking trails"],
+    amenities: ["Jogging track", "Swimming pool", "Wide roads", "Temple", "Clubhouse", "24/7 CCTV security", "Plantation", "Trekking trails"],
     landmarks: ["Kule village, Mulshi taluka"],
     cover: photos.vanbhoomi,
     extras: [],
@@ -213,18 +213,18 @@ export const projects: Project[] = [
     category: "residential",
     type: "Residential NA plots",
     status: "Ongoing",
-    tagline: "Ongoing NA residential plotting across 3 acres in Urawade.",
+    tagline: "An ongoing residential NA development spanning 3 acres in Urawade.",
     summary:
-      "An ongoing residential NA plotting project spread across 3 acres in Urawade, offering spacious 11,000 sq.ft plots in the Urawade–Pirangut corridor near Hinjewadi Phase 1.",
+      "This ongoing residential NA development spans 3 acres and offers 11,000 sq. ft. plots in the Urawade–Pirangut corridor near Hinjewadi Phase 1.",
     price: "On request",
     facts: [
       { label: "Location", value: "Urawade, Pune" },
-      { label: "Type", value: "Residential NA plotting" },
+      { label: "Type", value: "Residential NA plots" },
       { label: "Total area", value: "3 acres" },
-      { label: "Plot sizes", value: "11,000 sq.ft" },
+      { label: "Plot sizes", value: "11,000 sq. ft." },
       { label: "Status", value: "Ongoing" },
     ],
-    amenities: ["Swimming pool", "Kids play area", "Open gym", "Indoor games", "Temple and garden", "Street lights", "24/7 security"],
+    amenities: ["Swimming pool", "Children’s play area", "Open gym", "Indoor games", "Temple and garden", "Street lights", "24/7 security"],
     landmarks: ["Urawade–Pirangut corridor", "11 km from Hinjewadi Phase 1"],
     cover: photos.bliss,
     extras: [],
@@ -237,20 +237,20 @@ export const projects: Project[] = [
     category: "residential",
     type: "R-Zone bungalow plots",
     status: "Ongoing",
-    tagline: "Nineteen bungalow plots on level table land, 7 km from Chandani Chowk.",
+    tagline: "Nineteen bungalow plots on level ground, 7 km from Chandani Chowk.",
     summary:
-      "R-Zone bungalow plots of 5,500 to 11,000 sq.ft across 10+ acres of table land in Bhukum. Phase 1 has only 19 plots, with clear title documentation and a separate 7/12 for larger plots.",
-    price: "From ₹1,800 per sq.ft + taxes",
+      "R-Zone bungalow plots range from 5,500 to 11,000 sq. ft. across more than 10 acres of level ground in Bhukum. Phase 1 has 19 plots, with clear title documentation and a separate 7/12 extract for larger plots.",
+    price: "From ₹1,800 per sq. ft. plus taxes",
     facts: [
       { label: "Location", value: "Bhukum, Pune" },
       { label: "Zone", value: "R-Zone (Residential)" },
       { label: "Total area", value: "10+ acres" },
-      { label: "Plot sizes", value: "5,500 – 11,000 sq.ft" },
+      { label: "Plot sizes", value: "5,500–11,000 sq. ft." },
       { label: "Phase 1", value: "19 plots" },
       { label: "Status", value: "Ongoing" },
     ],
     amenities: [
-      "12 m and 9 m wide concrete roads",
+      "Concrete roads 12 m and 9 m wide",
       "Entrance gate with security cabin",
       "Fencing and light connection for each plot",
       "Solar street lights",
@@ -273,7 +273,7 @@ export const projects: Project[] = [
     status: "Pre-Launch",
     tagline: "The Royal Signature — expansive 1-acre farmhouse estates across 150 acres.",
     summary:
-      "A pre-launch farmhouse development in Warak spanning 150 acres, designed for generous 1-acre estate plots surrounded by nature. Register your interest for early project details and site visits.",
+      "This 150-acre farmhouse development in Warak is planned around 1-acre estate plots surrounded by nature. Register your interest to receive early project details and arrange a site visit.",
     price: "On request",
     facts: [
       { label: "Location", value: "Warak" },
@@ -319,7 +319,7 @@ export const projects: Project[] = [
     category: "farmhouse",
     type: "Farmhouse plots",
     status: "Pre-Launch",
-    tagline: "Pre-launch 1-acre+ farmhouse plots spread over 20 acres in Nive.",
+    tagline: "Pre-launch farmhouse plots of 1 acre or more across 20 acres in Nive.",
     summary:
       "A serene 20-acre pre-launch farmhouse project in Nive offering spacious plots of 1 acre and above. Reach out to our team to schedule an early site visit and receive phase-one details.",
     price: "On request",
@@ -327,7 +327,7 @@ export const projects: Project[] = [
       { label: "Location", value: "Nive" },
       { label: "Type", value: "Farmhouse plots" },
       { label: "Total area", value: "20 acres" },
-      { label: "Plot sizes", value: "1 acre+" },
+      { label: "Plot sizes", value: "1 acre or more" },
       { label: "Status", value: "Pre-Launch" },
     ],
     amenities: [],
@@ -387,20 +387,20 @@ export const blogs: BlogPost[] = [
     id: "seven-checks-before-buying-plot",
     eyebrow: "Buyer's Checklist",
     title: "A Beautiful Plot Is Not Always a Good Investment",
-    subtitle: "Seven essential things to check before buying a plot in Pune or nearby areas.",
+    subtitle: "Seven things to check before buying a plot in or around Pune.",
     excerpt:
       "Imagine finding a plot with a beautiful view, peaceful surroundings and a price that fits your budget. Before booking, ask yourself: is this plot as good on paper as it looks in person?",
     sections: [
       {
         heading: "1. Verify Land Documents",
-        body: "Check ownership records, 7/12 extract, mutation entries and previous sale deeds, as applicable. Always get the property title independently verified by a qualified lawyer.",
+        body: "Check the ownership records, the 7/12 extract, mutation entries and previous sale deeds, as applicable. Ask a qualified lawyer to verify the property title independently.",
       },
       {
         heading: "2. Understand the Plot Type",
         body: "Know whether you are buying residential or agricultural land. Verify zoning, permitted use and applicable legal permissions before purchasing.",
       },
       {
-        heading: "3. Analyse the Location",
+        heading: "3. Analyze the Location",
         body: "Check road connectivity, nearby facilities, employment hubs and planned infrastructure. Research future growth instead of relying on assumptions.",
       },
       {
@@ -417,17 +417,17 @@ export const blogs: BlogPost[] = [
       },
       {
         heading: "7. Keep Your Future Goals in Mind",
-        body: "Whether buying for a dream home or investment, consider your intended use, holding period, resale demand and budget. Remember, land appreciation is never guaranteed.",
+        body: "Whether you are buying land for a home or as an investment, consider your intended use, holding period, resale demand and budget. Land appreciation is never guaranteed.",
       },
     ],
     closing:
-      "The right plot is not just about the best view or lowest price. It is about legal clarity, the right location and a decision that suits your future goals. At Adhira Realtors, we believe informed decisions lead to better property buying experiences.",
+      "When comparing plots, consider the title, location and how each plot fits your long-term plans. At Adhira Realtors, we help buyers make informed decisions.",
   },
   {
     id: "gold-vs-stocks-vs-land",
     eyebrow: "Investment Guide",
     title: "Gold vs Stocks vs Land: Where Should You Invest ₹5 Lakh?",
-    subtitle: "Comparing three popular investment options to match your goals, risk tolerance, and timeline.",
+    subtitle: "Compare three popular investment options based on your goals, risk tolerance and timeline.",
     excerpt:
       "Gold offers familiarity, stocks provide growth opportunities, and land offers tangible ownership with long-term potential. Your choice depends on your financial goals, risk tolerance, and investment timeline.",
     sections: [
@@ -436,24 +436,24 @@ export const blogs: BlogPost[] = [
         body: "Gold is often considered a store of value and a way to diversify investments.",
         bullets: [
           "Helps diversify your portfolio.",
-          "Available as jewellery, coins, bars, and financial products.",
+          "Available as jewelry, coins, bars, and financial products.",
           "Can be relatively easy to sell, depending on the form.",
         ],
-        note: "Things to consider: Gold prices fluctuate, jewellery may involve making charges, and physical gold requires secure storage. It does not automatically generate regular income.",
+        note: "Things to consider: Gold prices fluctuate, jewelry may involve making charges, and physical gold requires secure storage. It does not automatically generate regular income.",
       },
       {
         heading: "2. Stocks: Growth With Market Risk",
         body: "Stocks allow you to invest in companies and participate in their financial performance.",
         bullets: [
-          "Offers exposure to different industries.",
+          "Stocks offer exposure to different industries.",
           "Listed shares are generally easy to buy and sell during market hours.",
-          "Provides opportunities for long-term growth.",
+          "Stocks provide opportunities for long-term growth.",
         ],
         note: "Things to consider: Market fluctuations can lead to losses. Research, diversification, and a suitable investment horizon are important.",
       },
       {
         heading: "3. Land: An Asset for the Future",
-        body: "Land offers ownership of a physical property and may provide long-term appreciation when the location and market conditions are favourable.",
+        body: "Land offers ownership of a physical property and may provide long-term appreciation when the location and market conditions are favorable.",
         bullets: [
           "Potential for long-term value appreciation.",
           "Flexibility for future plans, subject to permitted land use.",
@@ -469,7 +469,7 @@ export const blogs: BlogPost[] = [
         heading: "5. How Do You Choose the Right Investment?",
         body: "Ask yourself three questions — you don't have to choose just one option, and diversification may help balance your portfolio.",
         bullets: [
-          "What is your goal? Wealth creation, property ownership, or future home planning?",
+          "What is your goal? Are you building wealth, looking to own property or planning a future home?",
           "When will you need the money? Land may not be suitable if you need quick access to your funds.",
           "How much risk can you take? Always keep emergency savings separate from your investments.",
         ],
@@ -533,7 +533,7 @@ export const reviews = [
 export const faqs = [
   {
     q: "What types of properties does Adhira Realtors offer?",
-    a: "We specialise in farmhouse plots, residential plots, commercial plots and industrial plots in and around Pune.",
+    a: "We specialize in farmhouse plots, residential plots, commercial plots and industrial plots in and around Pune.",
   },
   {
     q: "Where are the properties located?",
@@ -541,11 +541,11 @@ export const faqs = [
   },
   {
     q: "What plot sizes are available?",
-    a: "Vanbhoomi offers 11 guntha+ farmhouse plots, Urawade offers 11,000 sq.ft residential NA plots, Vedpuram offers 5,500 to 11,000 sq.ft bungalow plots, and Warak and Nive Phase 1 offer 1-acre+ farmhouse plots.",
+    a: "Vanbhoomi offers farmhouse plots of 11 gunthas or more. Urawade offers 11,000 sq. ft. residential NA plots, and Vedpuram offers bungalow plots ranging from 5,500 to 11,000 sq. ft. Warak and Nive Phase 1 offer farmhouse plots of 1 acre or more.",
   },
   {
     q: "What is the process for purchasing a property?",
-    a: "The process is simple and transparent. You browse the available plots, select the one that fits your needs, and our team guides you through the entire process, including documentation and financial assistance options.",
+    a: "Browse the available plots and choose one that fits your needs. Our team will guide you through the purchase, help with the paperwork, and explain the available financing options.",
   },
   {
     q: "Can I get financial assistance for purchasing a property?",
@@ -553,6 +553,6 @@ export const faqs = [
   },
   {
     q: "How do I arrange a site visit?",
-    a: "Use the form on this page, call us, or message us on WhatsApp. There is no commitment required for a site visit.",
+    a: "Use the form on this page, call us, or message us on WhatsApp. A site visit does not require a commitment.",
   },
 ] as const;
