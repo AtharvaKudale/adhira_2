@@ -135,8 +135,10 @@ function base(f: Field): z.ZodType {
         )
         .max(100, `${f.label}: too many entries.`);
     }
-    case "items":
-      return z
+    case "items": {
+      // Entries saved before an optional field existed do not have it yet.
+      const optional = emptyValues((f.fields ?? []).filter((x) => !x.required));
+      const list = z
         .array(
           z.strictObject({
             id: z.string().regex(/^[\w-]{1,60}$/, `${f.label}: an entry has no valid id.`),
@@ -149,6 +151,14 @@ function base(f: Field): z.ZodType {
           (list) => new Set(list.map((i) => (i as { id: string }).id)).size === list.length,
           `${f.label}: two entries have the same id.`,
         );
+      return z.preprocess(
+        (v) =>
+          Array.isArray(v)
+            ? v.map((i) => (i && typeof i === "object" ? { ...optional, ...i } : i))
+            : v,
+        list,
+      );
+    }
     case "bool":
       return z.boolean(`${f.label}: must be on or off.`);
     case "number":

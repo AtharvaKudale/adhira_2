@@ -168,8 +168,13 @@ export const DEFAULTS = {
   },
   reviews: {
     eyebrow: "In their words",
-    heading: "What our clients say.",
-    items: entries<{ name: string; quote: string }>(reviews),
+    title: "Read Reviews,",
+    titleBold: "Buy With Confidence.",
+    rating: "",
+    heading: "What Our Customers Are Saying",
+    items: entries<{ name: string; quote: string; stars: number | null; when: string }>(
+      reviews.map((r) => ({ ...r, stars: null, when: "" })),
+    ),
   },
   blogs: {
     eyebrow: "Blogs & Buyer’s Guides",
@@ -207,8 +212,7 @@ export const DEFAULTS = {
     buttonLabel: "Book a Site Visit",
     noteBefore:
       "This opens a WhatsApp message with your details filled in. Tap Send in WhatsApp to send us the message.",
-    noteAfter:
-      "Your WhatsApp message is ready. Tap Send in WhatsApp to contact our team.",
+    noteAfter: "Your WhatsApp message is ready. Tap Send in WhatsApp to contact our team.",
     nameError: "Please enter your full name.",
     phoneError: "Please enter a valid 10-digit mobile number.",
     dateError: "Please choose today or a later date.",
@@ -690,7 +694,13 @@ export const DOCS: Record<DocKey, DocDef> = {
     anchor: "reviews",
     fields: [
       eyebrow,
-      t("heading", "Heading", { ...req, max: 80 }),
+      t("title", "Headline, first line", { ...req, max: 60 }),
+      t("titleBold", "Headline, second line in bold", { max: 60 }),
+      t("rating", "Rating line", {
+        max: 120,
+        help: "Optional, such as “4.8/5 on Google, based on 120 reviews”. Only use real numbers.",
+      }),
+      t("heading", "Heading beside the reviews", { ...req, max: 80 }),
       {
         key: "items",
         label: "Reviews",
@@ -701,6 +711,16 @@ export const DOCS: Record<DocKey, DocDef> = {
         fields: [
           t("name", "Customer", { ...req, max: 100 }),
           { key: "quote", label: "Review", kind: "area", max: 1200, ...req },
+          {
+            key: "stars",
+            label: "Stars",
+            kind: "number",
+            min: 1,
+            max: 5,
+            step: 1,
+            help: "Optional. Only the number of stars this customer really gave.",
+          },
+          t("when", "When", { max: 40, help: "Optional, such as “March 2026”." }),
         ],
       },
     ],

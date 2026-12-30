@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Star } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { mapDirections, mapFrame } from "@/lib/cms/embeds";
 import { fill, nn, on, projectsForSection, useSite } from "@/lib/cms/site";
@@ -61,22 +61,30 @@ export function Journey() {
   );
 }
 
+const initials = (name: string) =>
+  name
+    .trim()
+    .replace(/^(?:(?:mr|mrs|ms|dr)\.?\s+)+/i, "")
+    .split(/\s+/, 2)
+    .map((part) => Array.from(part)[0] ?? "")
+    .join("")
+    .toUpperCase();
+
 export function Reviews() {
-  const { heading, eyebrow, items } = useSite().docs.reviews;
+  const { eyebrow, title, titleBold, rating, heading, items } = useSite().docs.reviews;
   const reviews = on(items);
   const track = useRef<HTMLUListElement>(null);
-  const [navigation, setNavigation] = useState({ previous: false, next: false });
+  // The part of the row in view, as fractions of its whole width.
+  const [view, setView] = useState({ from: 0, size: 1 });
 
   useEffect(() => {
     const list = track.current;
     if (!list) return;
 
     const update = () => {
-      const previous = list.scrollLeft > 1;
-      const next = list.scrollWidth - list.clientWidth - list.scrollLeft > 1;
-      setNavigation((current) =>
-        current.previous === previous && current.next === next ? current : { previous, next },
-      );
+      const from = list.scrollLeft / list.scrollWidth;
+      const size = list.clientWidth / list.scrollWidth;
+      setView((v) => (v.from === from && v.size === size ? v : { from, size }));
     };
 
     update();
@@ -101,96 +109,110 @@ export function Reviews() {
   if (reviews.length === 0) return null;
 
   const arrowClass =
-    "grid size-11 cursor-pointer place-items-center rounded-full border border-primary text-primary enabled:hover:bg-primary enabled:hover:text-primary-foreground disabled:cursor-default disabled:opacity-40";
+    "grid size-11 shrink-0 cursor-pointer place-items-center text-primary disabled:cursor-default disabled:opacity-35";
 
   return (
-    <section
-      id="reviews"
-      aria-labelledby="reviews-heading"
-      className="landing-section-space grid gap-6 pb-8 pl-5 sm:pl-8 lg:grid-cols-[clamp(12rem,15vw,15rem)_minmax(0,1fr)] lg:pl-[max(4.5vw,calc((100vw-90rem)/2))]"
-    >
-      <header className="pr-5 lg:pr-0">
-        <Eyebrow className="text-sm tracking-[0.2em] text-primary">{eyebrow}</Eyebrow>
-        <h2
-          id="reviews-heading"
-          className="mt-4 text-5xl text-primary normal-case lg:mt-6 lg:text-[3.25rem]"
-        >
-          {heading}
+    <section id="reviews" aria-labelledby="reviews-title" className="landing-section-space bg-secondary/60">
+      <header className="reveal px-5 text-center sm:px-8">
+        <Eyebrow className="justify-center">{eyebrow}</Eyebrow>
+        <h2 id="reviews-title" className="mt-5 text-5xl text-primary sm:text-6xl">
+          {title}
+          {titleBold && <span className="block font-semibold">{titleBold}</span>}
         </h2>
+        {rating && <p className="mt-5 text-sm text-muted-foreground">{rating}</p>}
       </header>
 
-      <div className="min-w-0">
+      <div className="mt-9 grid gap-6 pl-5 sm:pl-8 lg:mt-12 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10 lg:pl-[max(3rem,calc((100vw-1500px)/2+3rem))]">
+        <div className="pr-5 sm:pr-8 lg:pr-0">
+          <svg aria-hidden viewBox="0 0 42 32" className="h-9 w-auto fill-primary/45">
+            <path d="M0 32V14C0 5 5 0 16 0v7c-5 0-7 2-7 7h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2zM24 32V14C24 5 29 0 40 0v7c-5 0-7 2-7 7h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2z" />
+          </svg>
+          <h3 id="reviews-heading" className="mt-5 text-3xl text-primary lg:text-4xl">
+            {heading}
+          </h3>
+          {view.size < 0.999 && (
+            <div className="mt-4 -ml-3 flex max-w-60 items-center gap-1">
+              <button
+                type="button"
+                aria-label="Previous review"
+                aria-controls="review-cards"
+                className={arrowClass}
+                onClick={() => move(-1)}
+                disabled={view.from < 0.002}
+              >
+                <ArrowLeft aria-hidden className="size-5" strokeWidth={1.5} />
+              </button>
+              <span aria-hidden className="relative h-0.5 grow overflow-hidden bg-primary/25">
+                <span
+                  className="absolute inset-y-0 bg-primary"
+                  style={{ left: `${view.from * 100}%`, width: `${view.size * 100}%` }}
+                />
+              </span>
+              <button
+                type="button"
+                aria-label="Next review"
+                aria-controls="review-cards"
+                className={arrowClass}
+                onClick={() => move(1)}
+                disabled={view.from + view.size > 0.998}
+              >
+                <ArrowRight aria-hidden className="size-5" strokeWidth={1.5} />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* The padding leaves room for the shadows, which a scrolling row would cut off. */}
         <ul
           ref={track}
           id="review-cards"
           role="list"
           tabIndex={0}
           aria-labelledby="reviews-heading"
-          className="relative flex snap-x snap-mandatory gap-4 overflow-x-auto pr-5 [scrollbar-width:none] focus-visible:outline-offset-[-2px] focus-visible:outline-primary motion-safe:scroll-smooth sm:pr-8 lg:gap-[1.125rem] lg:pr-[4.5vw]"
+          className="relative -my-6 -ml-5 flex min-w-0 snap-x snap-mandatory scroll-pl-5 gap-5 overflow-x-auto py-6 pr-5 pl-5 [scrollbar-width:none] focus-visible:outline-offset-[-2px] focus-visible:outline-primary motion-safe:scroll-smooth sm:pr-8"
         >
-          {reviews.map(({ id, name, quote }) => {
-            const initials = name
-              .trim()
-              .replace(/^(?:(?:mr|mrs|ms|dr)\.?\s+)+/i, "")
-              .split(/\s+/, 2)
-              .map((part) => Array.from(part)[0] ?? "")
-              .join("")
-              .toUpperCase();
-
-            return (
-              <li
-                key={id}
-                className="flex min-w-0 shrink-0 basis-[min(85%,22.5rem)] snap-start sm:basis-[min(46%,22.5rem)] lg:basis-[clamp(16rem,22vw,22.5rem)]"
-              >
-                <figure className="flex min-h-[18.5rem] w-full flex-col border border-primary/50 bg-muted/75 px-5 py-4">
+          {reviews.map(({ id, name, quote, stars, when }) => (
+            <li
+              key={id}
+              className="flex min-w-0 shrink-0 basis-[min(85%,23rem)] snap-start sm:basis-[min(46%,23rem)] lg:basis-[clamp(17rem,24vw,23rem)]"
+            >
+              <figure className="flex w-full flex-col">
+                <div className="flex grow flex-col drop-shadow-[0_2px_8px_color-mix(in_srgb,var(--navy-deep)_12%,transparent)]">
+                  <div className="flex min-h-52 grow flex-col rounded-xl rounded-bl-none bg-card p-6 text-card-foreground">
+                    <blockquote className="grow text-sm leading-relaxed wrap-anywhere">
+                      {quote}
+                    </blockquote>
+                    {stars ? (
+                      <p role="img" aria-label={`${stars} out of 5 stars`} className="mt-4 flex gap-0.5">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <Star
+                            key={n}
+                            aria-hidden
+                            strokeWidth={1.5}
+                            className={cn("size-4 text-primary", n <= stars && "fill-current")}
+                          />
+                        ))}
+                      </p>
+                    ) : null}
+                  </div>
+                  <span aria-hidden className="-mt-px h-6 w-7 bg-card [clip-path:polygon(0_0,100%_0,0_100%)]" />
+                </div>
+                <figcaption className="-mt-3 flex items-center gap-3 pl-6">
                   <span
-                    aria-hidden="true"
-                    className="h-8 font-display text-[4.5rem] leading-[0.75] text-primary"
+                    aria-hidden
+                    className="relative grid size-12 shrink-0 place-items-center rounded-full bg-primary font-display text-lg text-primary-foreground"
                   >
-                    “
+                    {initials(name)}
                   </span>
-                  <blockquote className="grow wrap-anywhere font-display text-xl leading-[1.06] font-medium text-foreground">
-                    “{quote}”
-                  </blockquote>
-                  <figcaption className="mt-3 flex items-center gap-3 border-t border-primary/40 pt-2.5 text-xs font-semibold tracking-[0.12em] text-foreground uppercase">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-10 shrink-0 place-items-center rounded-full bg-primary font-display text-lg tracking-normal text-primary-foreground"
-                    >
-                      {initials}
-                    </span>
-                    <span className="wrap-anywhere">{name}</span>
-                  </figcaption>
-                </figure>
-              </li>
-            );
-          })}
+                  <span className="min-w-0 pt-2 text-sm font-semibold wrap-anywhere text-foreground">
+                    {name}
+                    {when && <span className="block text-xs font-normal text-muted-foreground">{when}</span>}
+                  </span>
+                </figcaption>
+              </figure>
+            </li>
+          ))}
         </ul>
-
-        {(navigation.previous || navigation.next) && (
-          <div className="mt-5 flex justify-center gap-6 pr-5 sm:pr-8 lg:pr-[9vw]">
-            <button
-              type="button"
-              aria-label="Previous review"
-              aria-controls="review-cards"
-              className={arrowClass}
-              onClick={() => move(-1)}
-              disabled={!navigation.previous}
-            >
-              <ArrowLeft aria-hidden="true" size={20} strokeWidth={1.5} />
-            </button>
-            <button
-              type="button"
-              aria-label="Next review"
-              aria-controls="review-cards"
-              className={arrowClass}
-              onClick={() => move(1)}
-              disabled={!navigation.next}
-            >
-              <ArrowRight aria-hidden="true" size={20} strokeWidth={1.5} />
-            </button>
-          </div>
-        )}
       </div>
     </section>
   );

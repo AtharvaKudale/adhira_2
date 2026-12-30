@@ -88,6 +88,25 @@ describe("website content", () => {
     );
   });
 
+  it("reviews saved before stars existed still save, and only show stars that were filled in", async () => {
+    const items = DEFAULTS.reviews.items.map(({ stars: _, when: __, ...old }, i) =>
+      i ? old : { ...old, stars: 5, when: "May 2026" },
+    );
+    await edit("documents/reviews", { items });
+    await publish("documents/reviews");
+    const shown = (await site())!.docs.reviews.items;
+    expect(shown[0]).toMatchObject({ stars: 5, when: "May 2026" });
+    expect(shown[1]).toMatchObject({ stars: null, when: "" });
+    const now = await get("content/documents/reviews");
+    const wrong = items.map((r) => ({ ...r, stars: 6 }));
+    expect(
+      await status("content/documents/reviews", "PUT", {
+        data: { ...now["draft"], items: wrong },
+        version: now["version"],
+      }),
+    ).toBe(400);
+  });
+
   it("every part of the site saves and publishes unchanged, and rejects unsafe input", async () => {
     for (const key of DOC_KEYS) {
       await edit(`documents/${key}`, {});
