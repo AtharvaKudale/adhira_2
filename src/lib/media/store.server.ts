@@ -1,7 +1,13 @@
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve, sep } from "node:path";
 import { AdminError, adminMode, env } from "./config.server";
-import type { MediaAsset, Placements, PublishedImages, Revision } from "./types";
+import {
+  MAX_UPLOAD_BYTES,
+  type MediaAsset,
+  type Placements,
+  type PublishedImages,
+  type Revision,
+} from "./types";
 
 /** `public` files have an open address. `private` holds originals and unpublished images. */
 export type Bucket = "public" | "private";
@@ -19,7 +25,8 @@ export type UploadTarget = { url: string; headers: Record<string, string> };
 export interface Files {
   readonly name: string;
   put(bucket: Bucket, key: string, data: Buffer, type: string): Promise<void>;
-  get(bucket: Bucket, key: string): Promise<Buffer | null>;
+  /** `max` refuses a larger file before it is read into memory. */
+  get(bucket: Bucket, key: string, max?: number): Promise<Buffer | null>;
   remove(bucket: Bucket, key: string): Promise<void>;
   publicUrl(key: string): string;
   /** Where the browser sends the original file. */
@@ -117,6 +124,8 @@ export class SupabaseFiles implements Files {
           id: BUCKETS[bucket],
           name: BUCKETS[bucket],
           public: bucket === "public",
+          file_size_limit: MAX_UPLOAD_BYTES,
+          ...(bucket === "public" ? { allowed_mime_types: ["image/webp"] } : {}),
         }),
       });
   }
@@ -138,8 +147,12 @@ export class SupabaseFiles implements Files {
     }
     if (!res.ok) throw new AdminError("The file could not be stored.", 502);
   }
-  async get(bucket: Bucket, key: string) {
+  async get(bucket: Bucket, key: string, max = Infinity) {
     const res = await this.call(`/storage/v1/object/authenticated/${this.object(bucket, key)}`);
+    if (res.ok && Number(res.headers.get("content-length") ?? 0) > max) {
+      await res.body?.cancel();
+      throw new AdminError("The file is too large.", 413);
+    }
     return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   }
   async remove(bucket: Bucket, key: string) {

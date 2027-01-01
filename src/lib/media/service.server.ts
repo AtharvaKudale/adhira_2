@@ -182,7 +182,8 @@ export class MediaService {
     if (asset.status === "archived") throw new AdminError("Restore the image first.", 409);
     asset = await this.save(asset, { status: "validating", error: null });
     try {
-      const original = await this.store.get("private", asset.originalKey);
+      // The browser sends the file straight to storage, so its real size is only known here.
+      const original = await this.store.get("private", asset.originalKey, MAX_UPLOAD_BYTES);
       if (!original)
         throw new AdminError("The file did not finish uploading. Upload it again.", 409);
       const twin = await this.findTwin(sha256(original), asset.profile, asset.id);

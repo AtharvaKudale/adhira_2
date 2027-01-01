@@ -262,9 +262,11 @@ async function rules(
         throw new AdminError("Cancellation reason: please fill this in.");
       if (["Booked", "Agreement", "Completed"].includes(next["stage"] as string) && !next["value"])
         throw new AdminError("Agreed value: please fill this in before booking.");
+      // Agreement counts as booked, so only a deal that is already booked may move there freely.
       if (
         changed("stage") &&
-        ["Booked", "Completed", "Cancelled"].includes(next["stage"] as string)
+        (["Booked", "Completed", "Cancelled"].includes(next["stage"] as string) ||
+          (next["stage"] === "Agreement" && before?.["stage"] !== "Booked"))
       )
         actor.need("deals.approve");
       break;
@@ -273,10 +275,11 @@ async function rules(
         throw new AdminError("Choose a team member or name an outside broker.");
       if (changed("status") && (before || next["status"] !== "Pending"))
         actor.need("commissions.approve");
+      const settled = before && ["Approved", "Paid"].includes(before["status"] as string);
       if (
-        before &&
-        ["Approved", "Paid"].includes(before["status"] as string) &&
-        ["deal_id", "user_id", "payee", "basis", "rate"].some(changed)
+        settled &&
+        (["deal_id", "user_id", "payee", "basis", "rate"].some(changed) ||
+          (values["fixed"] != null && Number(values["fixed"]) !== Number(before["amount"])))
       )
         throw new AdminError(
           "An approved commission can't be changed. Set it back to pending first.",
@@ -284,6 +287,8 @@ async function rules(
         );
       if (next["status"] === "Paid" && !next["paid_on"])
         throw new AdminError("Paid on: please fill this in.");
+      // What was approved is what gets paid, even if the deal's value changes later.
+      if (settled) break;
       if (next["basis"] === "Percent") {
         const [deal] = await tx.query<{ value: number | null }>(
           "select value::float8 as value from adhira.deals where id = $1::text::uuid",

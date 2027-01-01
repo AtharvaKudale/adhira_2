@@ -141,6 +141,9 @@ export async function updateUser(on: Db, actor: Actor, id: string, input: UserIn
       if (id === actor.id && !actor.isSuper)
         throw new AdminError("You can't change your own roles.", 403);
     }
+    // Google sign-in trusts this address, so changing it hands the account to whoever owns the new one.
+    const moved = input.email !== before.email.toLowerCase();
+    if (moved && id !== actor.id) actor.need("users.resetPassword");
     if (input.manager_id === id) throw new AdminError("A person can't be their own manager.");
     const taken = await tx.query(
       "select 1 from adhira.users where lower(email) = $1 and id <> $2::text::uuid",
@@ -164,6 +167,13 @@ export async function updateUser(on: Db, actor: Actor, id: string, input: UserIn
       ],
     );
     if (changed) await setRoles(tx, id, input.roles);
+    if (moved && id !== actor.id) {
+      await tx.query("delete from adhira.sessions where user_id = $1::text::uuid", [id]);
+      await tx.query(
+        "update adhira.access_links set used_at = now() where user_id = $1::text::uuid and used_at is null",
+        [id],
+      );
+    }
     await keepOneOwner(tx);
     const d = difference(before, { ...before, ...input });
     await audit(
